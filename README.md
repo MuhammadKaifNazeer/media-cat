@@ -34,7 +34,7 @@ mediacat audio mp3 320k https://soundcloud.com/...
 ## Install
 
 ```bash
-curl -fsSL https://mediacat.sh/install.sh | bash
+curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash
 ```
 
 The installer is self-contained:
@@ -207,20 +207,22 @@ Test the real install flow from the local server:
 curl -fsSL http://127.0.0.1:8080/install.sh | bash
 ```
 
-### Hosting the install command
+### Hosting
 
-The page and installer use `https://mediacat.sh/install.sh`. To host it
-somewhere else:
+The page and installer are live at
+<https://muhammadkaifnazeer.github.io/media-cat/>, served from the `main`
+branch by GitHub Pages. The install command is:
 
-1. Put the site on any static host (or GitHub Pages) so `index.html` is served
-   at the root and `install.sh` is available at `/install.sh`.
-2. Change `https://mediacat.sh/install.sh` in `index.html` (two places) and
-   `serve.sh`.
-3. Set `MEDIACAT_RAW_BASE` in `install.sh` (or export it before running) to the
-   raw URL of this repo, e.g.
-   `https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main`.
-4. The installer downloads `mediacat.py` from that base when it isn't running
-   from a clone.
+```bash
+curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash
+```
+
+When the installer is piped, it downloads `mediacat.py` from
+`https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main`
+(override with `MEDIACAT_RAW_BASE`).
+
+To use a custom domain, point it at the Pages site and replace the install URL
+in `index.html` (two places), `README.md`, `mediacat.py`, and `install.sh`.
 
 If the site is only local, use the local server command above — it works the
 same way.

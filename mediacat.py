@@ -199,7 +199,7 @@ def require_ytdlp() -> str:
         raise MediaCatError(
             "yt-dlp is not installed.\n"
             "Install media cat (it bundles yt-dlp):\n"
-            "  curl -fsSL https://mediacat.sh/install.sh | bash\n"
+            "  curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash\n"
             "Or install it yourself:\n"
             "  python3 -m pip install --user yt-dlp"
         )
@@ -1070,7 +1070,7 @@ def doctor() -> int:
     else:
         ok = False
         print(f"  {red('✖')} yt-dlp      not installed")
-        print(f"    {dim('curl -fsSL https://mediacat.sh/install.sh | bash')}")
+        print(f"    {dim('curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash')}")
 
     ffmpeg = find_ffmpeg()
     if ffmpeg:
@@ -1115,7 +1115,7 @@ def update() -> int:
     if proc.returncode != 0:
         die(
             "yt-dlp could not update itself",
-            hint="Reinstall media cat:\n  curl -fsSL https://mediacat.sh/install.sh | bash",
+            hint="Reinstall media cat:\n  curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash",
         )
     print(f"  {green('✔')} yt-dlp {ytdlp_version()} is ready")
     return 0

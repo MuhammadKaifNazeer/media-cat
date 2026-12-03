@@ -2,7 +2,7 @@
 #
 # media cat installer
 #
-#   curl -fsSL https://mediacat.sh/install.sh | bash
+#   curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash
 #   ./install.sh                     # from a clone
 #
 # Installs:
@@ -31,7 +31,7 @@ for arg in "$@"; do
       cat <<'USAGE'
 media cat installer
 
-  curl -fsSL https://mediacat.sh/install.sh | bash
+  curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash
   ./install.sh
 
 Options:
