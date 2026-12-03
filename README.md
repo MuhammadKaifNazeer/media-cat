@@ -1,0 +1,271 @@
+# media cat
+
+**Download anything. One command.**
+
+![media cat landing page](assets/preview.png)
+
+A tiny command-line downloader for the internet's media. Paste a YouTube, TikTok,
+Instagram, X, SoundCloud — or any of yt-dlp's 1,000+ supported sites — link.
+media cat asks what you want, downloads it, and tells you exactly where the file
+was saved.
+
+```
+$ mediacat https://youtu.be/aqz-KE-bpKQ
+  Big Buck Bunny · Blender Foundation · 10:34
+
+? What do you want to download?  Video
+? Which video format?            MP4
+? Which resolution?              1080p · Full HD
+
+  ↓ 100.0%  ████████████████████████  74.2 MB  6.1 MB/s
+  ✔ Downloaded in 12.4s
+  Saved to  ~/Downloads/Big Buck Bunny [aqz-KE-bpKQ].mp4
+```
+
+Or skip every question:
+
+```bash
+mediacat video mp4 1080p https://youtu.be/aqz-KE-bpKQ
+mediacat audio mp3 320k https://soundcloud.com/...
+```
+
+---
+
+## Install
+
+```bash
+curl -fsSL https://mediacat.sh/install.sh | bash
+```
+
+The installer is self-contained:
+
+- checks Python 3.9+
+- creates a private virtualenv in `~/.local/share/mediacat/`
+- installs `yt-dlp` into it
+- installs the `mediacat` command to `~/.local/bin`
+- adds `~/.local/bin` to your `PATH` if needed
+- fetches a static `ffmpeg` on Linux x86_64 if it's missing
+
+Open a new terminal afterwards (or `source ~/.bashrc`), then run `mediacat`.
+
+### Install from a clone
+
+```bash
+git clone https://github.com/MuhammadKaifNazeer/media-cat
+cd media-cat
+./install.sh
+```
+
+The installer picks up the local `mediacat.py` automatically. Use
+`./install.sh --no-ffmpeg` to skip the ffmpeg check.
+
+### Requirements
+
+| Tool | Why |
+| --- | --- |
+| Python 3.9+ | runs the CLI |
+| yt-dlp | extracts and downloads media (bundled by the installer) |
+| ffmpeg | merges video+audio, converts audio formats (bundled on Linux x86_64) |
+
+macOS: `brew install ffmpeg` if the installer can't find one.
+Windows: use WSL and the install command above.
+
+---
+
+## Usage
+
+### Interactive
+
+```bash
+mediacat <url>
+```
+
+1. media cat reads the link and shows the title, channel, and duration.
+2. Pick **Video** or **Audio**.
+3. Pick a **format**.
+4. Pick a **resolution** (video) or **bitrate** (audio).
+5. Confirm the save folder.
+6. Watch the progress bar. The final path is printed when it's done.
+
+Use `↑`/`↓` (or `j`/`k`, or the number keys) and `Enter`. `q` or `Ctrl+C`
+cancels.
+
+### One-liner
+
+Anything you put in the command skips the matching question:
+
+```bash
+mediacat video mp4 1080p <url>      # nothing is asked
+mediacat audio mp3 320k <url>       # audio, 320 kbps
+mediacat 720p <url>                 # only resolution fixed
+mediacat video <url>                # type fixed, format + resolution asked
+```
+
+Positional arguments are order-independent:
+
+```bash
+mediacat <url> 1080p mp4 video
+mediacat mp4 video 1080p <url>
+```
+
+### Flags
+
+```
+-t, --type video|audio
+-f, --format mp4|webm|mkv|mp3|m4a|opus|ogg|wav|flac|aac
+-q, --quality 4320p|2160p|1440p|1080p|720p|480p|360p|best (also 4k, 2k, 1080p)
+-o, --dir PATH              save folder (default ~/Downloads)
+-n, --name NAME             custom filename or yt-dlp template
+    --cookies FILE          cookies.txt for private/age-gated media
+    --playlist              download every item in a playlist
+    --metadata              embed title/artist metadata
+    --open                  open the folder when finished
+    --list-formats          show every format the source offers
+    --json                  machine-readable output, never prompts
+-y, --yes                   use defaults instead of asking
+    --dry-run               print the yt-dlp command, download nothing
+    --doctor                check python, yt-dlp, ffmpeg, save folder
+    --update                update yt-dlp
+    --no-color              disable colors
+-v, --verbose               show yt-dlp output when something fails
+    --version
+```
+
+### Environment
+
+| Variable | Effect |
+| --- | --- |
+| `MEDIACAT_DIR` | default save folder |
+| `MEDIACAT_YTDLP` | path to a specific yt-dlp binary |
+| `MEDIACAT_FFMPEG` | path to a specific ffmpeg binary |
+| `MEDIACAT_HOME` | install location (default `~/.local/share/mediacat`) |
+| `NO_COLOR` | disable colors |
+
+### Scripting
+
+```bash
+mediacat --json video mp4 720p <url>
+```
+
+```json
+{
+  "ok": true,
+  "downloads": [
+    {
+      "url": "https://…",
+      "path": "/home/you/Downloads/Title [id].mp4",
+      "elapsed": 12.4,
+      "bytes": 77823904,
+      "type": "video",
+      "format": "mp4",
+      "quality": "720",
+      "bitrate": "320"
+    }
+  ]
+}
+```
+
+Exit codes: `0` success, `1` environment problem, `2` bad arguments, `3`
+download/probe failure, `130` cancelled.
+
+---
+
+## How it works
+
+`mediacat.py` is a single-file Python program with no dependencies beyond the
+standard library. It shells out to `yt-dlp` for extraction/downloading and to
+`ffmpeg` for merging and conversion.
+
+- Reads metadata with `yt-dlp --dump-single-json` (once per link).
+- Shows only the resolutions the source actually offers, with size estimates.
+- Builds a format selector that prefers MP4/H.264 + AAC for compatibility,
+  caps the height, and falls back to any stream the site has.
+- Parses yt-dlp's progress template into a live bar.
+- Uses `--print after_move:filepath` to report the exact saved path (with a
+  newest-file fallback).
+- Cancels the child process cleanly on `Ctrl+C`.
+
+The installer creates a private venv so media cat never fights with system
+Python packages. `~/.local/bin/mediacat` is a three-line shell wrapper around
+that venv.
+
+---
+
+## The website
+
+`index.html` and `assets/` are a dependency-free static landing page. It
+contains the install command, an animated terminal demo, the command cheat
+sheet, and the FAQ.
+
+```bash
+./serve.sh          # http://127.0.0.1:8080
+```
+
+Test the real install flow from the local server:
+
+```bash
+curl -fsSL http://127.0.0.1:8080/install.sh | bash
+```
+
+### Hosting the install command
+
+The page and installer use `https://mediacat.sh/install.sh`. To host it
+somewhere else:
+
+1. Put the site on any static host (or GitHub Pages) so `index.html` is served
+   at the root and `install.sh` is available at `/install.sh`.
+2. Change `https://mediacat.sh/install.sh` in `index.html` (two places) and
+   `serve.sh`.
+3. Set `MEDIACAT_RAW_BASE` in `install.sh` (or export it before running) to the
+   raw URL of this repo, e.g.
+   `https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main`.
+4. The installer downloads `mediacat.py` from that base when it isn't running
+   from a clone.
+
+If the site is only local, use the local server command above — it works the
+same way.
+
+---
+
+## Uninstall
+
+```bash
+./uninstall.sh
+```
+
+This removes `~/.local/share/mediacat`, the `~/.local/bin/mediacat` wrapper, and
+the `media cat` PATH block from your shell rc file. Downloads are never touched.
+
+---
+
+## Troubleshooting
+
+**"yt-dlp is not installed"** — run the installer, or
+`python3 -m pip install --user yt-dlp`.
+
+**"ffmpeg is required"** — Linux: `sudo apt install ffmpeg`; macOS:
+`brew install ffmpeg`.
+
+**YouTube asks for verification** — YouTube occasionally blocks datacenter or
+fresh IPs. Retry, update yt-dlp (`mediacat --update`), or pass
+`--cookies ~/cookies.txt` exported from a logged-in browser.
+
+**A site stopped working** — run `mediacat --update`; yt-dlp ships fixes
+constantly.
+
+**Want to see the command** — `mediacat --dry-run …` prints the exact yt-dlp
+invocation.
+
+**Colors look wrong** — `--no-color`, or set `NO_COLOR=1`.
+
+---
+
+## Legal
+
+media cat is a front-end for yt-dlp. Download only media you own or have
+permission to save, and respect each site's terms of service and applicable
+copyright law. The authors aren't responsible for how you use it.
+
+## License
+
+MIT © 2026 Muhammad Kaif Nazeer
