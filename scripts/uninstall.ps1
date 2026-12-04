@@ -8,7 +8,9 @@ param(
     [switch]$Help
 )
 
+$mcPrevErrorActionPreference = $ErrorActionPreference
 $ErrorActionPreference = "Stop"
+try {
 try {
     [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding
 } catch {
@@ -21,7 +23,7 @@ $Share = if ($env:MEDIACAT_HOME) {
     $LocalAppData = if ($env:LOCALAPPDATA) {
         $env:LOCALAPPDATA
     } else {
-        Join-Path $env:USERPROFILE "AppData\Local"
+        [Environment]::GetFolderPath("LocalApplicationData")
     }
     Join-Path $LocalAppData "mediacat"
 }
@@ -61,3 +63,6 @@ if ($userPath) {
 Write-Host ""
 Write-Host "  Your downloads were left alone." -ForegroundColor DarkGray
 Write-Host ""
+} finally {
+    $ErrorActionPreference = $mcPrevErrorActionPreference
+}

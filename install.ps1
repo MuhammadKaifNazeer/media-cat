@@ -19,8 +19,11 @@ param(
     [switch]$Help
 )
 
+$mcPrevErrorActionPreference = $ErrorActionPreference
+$mcPrevProgressPreference = $ProgressPreference
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
+try {
 try {
     [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding
 } catch {
@@ -39,15 +42,16 @@ $RawBase = if ($env:MEDIACAT_RAW_BASE) {
 } else {
     "https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main"
 }
+$LocalAppData = if ($env:LOCALAPPDATA) {
+    $env:LOCALAPPDATA
+} else {
+    [Environment]::GetFolderPath("LocalApplicationData")
+}
+$DefaultShare = Join-Path $LocalAppData "mediacat"
 $Share = if ($env:MEDIACAT_HOME) {
     $env:MEDIACAT_HOME
 } else {
-    $LocalAppData = if ($env:LOCALAPPDATA) {
-        $env:LOCALAPPDATA
-    } else {
-        Join-Path $env:USERPROFILE "AppData\Local"
-    }
-    Join-Path $LocalAppData "mediacat"
+    $DefaultShare
 }
 $Venv = Join-Path $Share "venv"
 $VenvPython = Join-Path $Venv "Scripts\python.exe"
@@ -177,15 +181,30 @@ if (-not (Select-String -Path $AppFile -Pattern "media cat" -Quiet)) {
 }
 
 # ----------------------------------------------------------------- shim ----
+# When installed in the default folder, let cmd.exe expand LOCALAPPDATA so the
+# shim stays pure ASCII even for usernames with accents or non-Latin scripts.
+$useEnvPaths = $env:LOCALAPPDATA -and ($Share -eq $DefaultShare)
+if ($useEnvPaths) {
+    $shimPython = '%LOCALAPPDATA%\mediacat\venv\Scripts\python.exe'
+    $shimApp = '%LOCALAPPDATA%\mediacat\mediacat.py'
+} else {
+    $shimPython = $VenvPython
+    $shimApp = $AppFile
+}
+
 $shimLines = @(
     '@echo off',
     'setlocal',
     'chcp 65001 >nul 2>&1',
     'set "PYTHONUTF8=1"',
-    ('"{0}" "{1}" %*' -f $VenvPython, $AppFile)
+    ('"{0}" "{1}" %*' -f $shimPython, $shimApp)
 )
 $shimText = ($shimLines -join "`r`n") + "`r`n"
-[System.IO.File]::WriteAllText($Shim, $shimText, [System.Text.Encoding]::ASCII)
+# cmd.exe reads .cmd files in the system code page, not UTF-8.
+$ansi = [System.Text.Encoding]::GetEncoding(
+    [System.Globalization.CultureInfo]::CurrentCulture.TextInfo.ANSICodePage
+)
+[System.IO.File]::WriteAllText($Shim, $shimText, $ansi)
 
 $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
 if (-not $userPath) { $userPath = "" }
@@ -246,3 +265,7 @@ Write-Host '    mediacat -d "<url>"'
 Write-Host ""
 Write-Host "  Open a new terminal if 'mediacat' is not found yet." -ForegroundColor DarkGray
 Write-Host ""
+} finally {
+    $ErrorActionPreference = $mcPrevErrorActionPreference
+    $ProgressPreference = $mcPrevProgressPreference
+}

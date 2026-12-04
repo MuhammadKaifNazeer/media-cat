@@ -74,8 +74,9 @@ cd media-cat
 ./install.sh
 ```
 
-On Windows, run `.\install.ps1` from the cloned folder instead. The installer
-picks up the local `src/mediacat.py` automatically. Use `./install.sh
+On Windows, run `.\install.ps1` from the cloned folder instead. If PowerShell
+blocks local scripts, use `powershell -ExecutionPolicy Bypass -File .\install.ps1`.
+The installer picks up the local `src/mediacat.py` automatically. Use `./install.sh
 --no-ffmpeg` or `.\install.ps1 -NoFFmpeg` to skip the ffmpeg check.
 
 ### Requirements
