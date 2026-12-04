@@ -219,6 +219,9 @@ class DisplayTests(unittest.TestCase):
         sizes = mc.height_sizes(info)
         self.assertEqual(sizes[720]["size"], 5000)
 
+    def test_background_check_is_quiet_in_the_foreground(self):
+        self.assertFalse(mc.running_in_background())
+
     def test_unknown_sizes_are_labelled(self):
         info = {
             "formats": [

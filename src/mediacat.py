@@ -30,7 +30,7 @@ except ImportError:  # pragma: no cover - Windows
     termios = None
     tty = None
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 APP = "media cat"
 
 # --------------------------------------------------------------------------
@@ -398,6 +398,16 @@ def choose(title: str, options: list[tuple[str, str]], default: int = 0) -> int:
         termios.tcsetattr(fd, termios.TCSADRAIN, old)
         sys.stdout.write("\033[?25h")
         sys.stdout.flush()
+
+
+def running_in_background() -> bool:
+    """True when stdin is a terminal but this process is not the foreground job."""
+    if termios is None or not sys.stdin.isatty():
+        return False
+    try:
+        return os.getpgrp() != os.tcgetpgrp(sys.stdin.fileno())
+    except OSError:
+        return False
 
 
 def ask_text(label: str, default: str) -> str:
@@ -1384,6 +1394,13 @@ def main(argv: list[str] | None = None) -> int:
         )
 
         if interactive:
+            if running_in_background():
+                raise MediaCatError(
+                    "media cat is running in the background, so it can't ask questions.\n"
+                    "Your link probably contains '&' and was split by the shell.\n"
+                    "Quote the whole URL and run it again:\n"
+                    '  mediacat audio mp3 192k "https://youtube.com/watch?v=…&list=…"'
+                )
             print(amber(BANNER))
 
         if not parsed["urls"]:

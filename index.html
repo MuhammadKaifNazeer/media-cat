@@ -295,6 +295,10 @@
             <div class="faq-a"><code>~/Downloads</code> by default. Pass <code>-o ~/Videos</code>, set <code>MEDIACAT_DIR</code>, or change it at the prompt. The exact path is printed when the download finishes.</div>
           </details>
           <details>
+            <summary>Why did my command stop or run in the background?</summary>
+            <div class="faq-a">Your link contained an unquoted <code>&amp;</code>, so the shell split it. Wrap the whole URL in quotes: <code>mediacat audio mp3 192k "https://youtube.com/watch?v=…&amp;list=…"</code>.</div>
+          </details>
+          <details>
             <summary>Does it work on Windows?</summary>
             <div class="faq-a">Native Windows isn't supported yet — use WSL (Ubuntu) and the same install command. macOS and Linux work directly.</div>
           </details>

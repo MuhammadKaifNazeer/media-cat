@@ -16,7 +16,7 @@
 #
 set -Eeuo pipefail
 
-VERSION="1.0.1"
+VERSION="1.0.2"
 APP="media cat"
 SHARE="${MEDIACAT_HOME:-$HOME/.local/share/mediacat}"
 BIN_DIR="$HOME/.local/bin"

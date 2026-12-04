@@ -269,6 +269,16 @@ the `media cat` PATH block from your shell rc file. Downloads are never touched.
 **"ffmpeg is required"** — Linux: `sudo apt install ffmpeg`; macOS:
 `brew install ffmpeg`.
 
+**The command stops with `[1]+ Stopped`, or says it is running in the
+background** — the shell split your link at an unquoted `&` (common with
+playlists and radio links). Wrap the whole URL in quotes:
+
+```bash
+mediacat audio mp3 192k "https://youtube.com/watch?v=…&list=…"
+```
+
+If an old job is still stopped, clear it with `kill %1`.
+
 **YouTube asks for verification** — YouTube occasionally blocks datacenter or
 fresh IPs. Retry, update yt-dlp (`mediacat --update`), or pass
 `--cookies ~/cookies.txt` exported from a logged-in browser.
