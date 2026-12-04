@@ -216,6 +216,12 @@ if ($parts -notcontains $BinDir) {
 $env:Path = "$BinDir;$env:Path"
 Write-Ok "installed $Shim"
 
+$selfCheck = & $VenvPython $AppFile --version 2>$null
+if ($LASTEXITCODE -ne 0 -or -not $selfCheck) {
+    Fail "media cat installed but could not start. Check the Python install and try again."
+}
+Write-Ok "self-check: $($selfCheck -join ' ')"
+
 # --------------------------------------------------------------- ffmpeg ----
 $ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
 $localFfmpeg = Join-Path $BinDir "ffmpeg.exe"
@@ -227,7 +233,7 @@ if ($ffmpeg) {
 } elseif ($NoFFmpeg) {
     Write-Warn "ffmpeg is missing — install it with:  winget install Gyan.FFmpeg"
 } else {
-    Write-Step "downloading ffmpeg (about 90 MB)…"
+    Write-Step "downloading ffmpeg (about 120 MB)…"
     $tmp = Join-Path $env:TEMP ("mediacat-ffmpeg-" + [guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Force -Path $tmp | Out-Null
     $zip = Join-Path $tmp "ffmpeg.zip"
