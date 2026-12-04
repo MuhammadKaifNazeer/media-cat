@@ -1,6 +1,6 @@
 # media cat installer for Windows
 #
-#   irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/install.ps1 | iex
 #   .\install.ps1
 #
 # Installs:
@@ -83,7 +83,7 @@ if ($Help) {
     Write-Host "    -NoFFmpeg   do not download a static ffmpeg build"
     Write-Host ""
     Write-Host "  One command:"
-    Write-Host "    irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex"
+    Write-Host "    irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/install.ps1 | iex"
     Write-Host ""
     return
 }

@@ -44,8 +44,12 @@ curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash
 In PowerShell:
 
 ```powershell
-irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex
+irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/install.ps1 | iex
 ```
+
+The Windows script is fetched from `raw.githubusercontent.com` so PowerShell
+receives it as text. The same file is also published at
+`/install.ps1` on the site for manual download and local runs.
 
 The installer is self-contained:
 
@@ -214,7 +218,7 @@ media-cat/
 ├── index.html             # landing page served by GitHub Pages
 ├── assets/                # page CSS, JS, favicon, preview image
 ├── install.sh             # public installer, served at /install.sh
-├── install.ps1            # Windows installer, served at /install.ps1
+├── install.ps1            # Windows installer (also served at /install.ps1)
 ├── README.md
 └── LICENSE
 ```
@@ -272,7 +276,7 @@ curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash
 ```
 
 ```powershell
-irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex
+irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/install.ps1 | iex
 ```
 
 When the installer is piped, it downloads `mediacat.py` from
@@ -298,7 +302,7 @@ macOS / Linux:
 Windows (PowerShell):
 
 ```powershell
-irm https://muhammadkaifnazeer.github.io/media-cat/scripts/uninstall.ps1 | iex
+irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/scripts/uninstall.ps1 | iex
 ```
 
 This removes `~/.local/share/mediacat`, the `~/.local/bin/mediacat` wrapper, and

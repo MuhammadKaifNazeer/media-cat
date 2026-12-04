@@ -232,7 +232,7 @@ def require_ytdlp() -> str:
     path = find_ytdlp()
     if not path:
         installer = (
-            "  irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex"
+            "  irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/install.ps1 | iex"
             if IS_WINDOWS
             else "  curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash"
         )
@@ -1177,7 +1177,7 @@ def doctor() -> int:
         ok = False
         print(f"  {red('✖')} yt-dlp      not installed")
         installer = (
-            "irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex"
+            "irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/install.ps1 | iex"
             if IS_WINDOWS
             else "curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash"
         )
@@ -1231,13 +1231,22 @@ def doctor() -> int:
 def update() -> int:
     ytdlp = require_ytdlp()
     print(f"  Updating yt-dlp …")
+
+    path = Path(ytdlp).resolve()
+    venv_bin = (share_dir() / "venv" / ("Scripts" if IS_WINDOWS else "bin")).resolve()
+    python = venv_bin / ("python.exe" if IS_WINDOWS else "python")
+    if path.parent == venv_bin and python.exists():
+        cmd = [str(python), "-m", "pip", "install", "--upgrade", "yt-dlp"]
+    else:
+        cmd = [ytdlp, "-U"]
+
     try:
-        proc = subprocess.run([ytdlp, "-U"], env=tool_env())
+        proc = subprocess.run(cmd, env=tool_env())
     except OSError as exc:
         die(f"Could not run yt-dlp: {exc}")
     if proc.returncode != 0:
         installer = (
-            "irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex"
+            "irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/install.ps1 | iex"
             if IS_WINDOWS
             else "curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash"
         )

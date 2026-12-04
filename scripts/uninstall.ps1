@@ -1,6 +1,6 @@
 # Remove media cat on Windows (downloads are never touched).
 #
-#   irm https://muhammadkaifnazeer.github.io/media-cat/scripts/uninstall.ps1 | iex
+#   irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/scripts/uninstall.ps1 | iex
 #   .\scripts\uninstall.ps1
 
 [CmdletBinding()]
