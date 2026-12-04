@@ -30,6 +30,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 90px;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -304,6 +305,34 @@ h1, h2, h3, p { margin: 0; }
 }
 .install-os { color: var(--dim); letter-spacing: 0.1em; }
 
+.install-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #08080b;
+}
+.install-tab {
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+.install-tab:hover { color: var(--text); }
+.install-tab.is-active {
+  background: rgba(255, 179, 71, 0.15);
+  color: var(--amber);
+}
+.cta-tabs { margin-bottom: 10px; }
+
 .install-row {
   display: flex;
   align-items: center;
@@ -316,14 +345,13 @@ h1, h2, h3, p { margin: 0; }
 .install-row code {
   flex: 1;
   min-width: 0;
-  overflow-x: auto;
-  white-space: nowrap;
-  scrollbar-width: none;
-  font-size: 12.8px;
-  line-height: 1.6;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: 12.2px;
+  line-height: 1.55;
   color: #f6efe2;
 }
-.install-row code::-webkit-scrollbar { display: none; }
 
 .copy {
   flex: none;

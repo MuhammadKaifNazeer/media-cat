@@ -1,6 +1,7 @@
 """Unit tests for media cat's pure logic (no network, no yt-dlp)."""
 
 import argparse
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -196,6 +197,16 @@ class DefaultsTests(unittest.TestCase):
     def test_parser_accepts_defaults_flag(self):
         args = mc.build_parser().parse_args(["-d", "https://example.com/a"])
         self.assertTrue(args.defaults)
+
+    def test_share_dir_honours_home_override(self):
+        with patch.dict(os.environ, {"MEDIACAT_HOME": "/tmp/mc-home"}):
+            self.assertEqual(mc.share_dir(), Path("/tmp/mc-home"))
+
+    def test_tool_env_forces_utf8(self):
+        env = mc.tool_env()
+        self.assertEqual(env["PYTHONUTF8"], "1")
+        self.assertEqual(env["PYTHONIOENCODING"], "utf-8")
+        self.assertIn(str(mc.share_dir() / "bin"), env["PATH"])
 
 
 class DisplayTests(unittest.TestCase):

@@ -66,6 +66,36 @@
     });
   });
 
+  /* ---------------------------------------------------------- platform ---- */
+
+  const prefersWindows =
+    /Windows/i.test(navigator.userAgent) ||
+    /^Win/i.test(navigator.platform || "") ||
+    /windows/i.test((navigator.userAgentData && navigator.userAgentData.platform) || "");
+
+  document.querySelectorAll(".install-block").forEach((block) => {
+    const tabs = [...block.querySelectorAll(".install-tab")];
+    if (!tabs.length) return;
+
+    const select = (os) => {
+      block.dataset.platform = os;
+      tabs.forEach((tab) => {
+        const active = tab.dataset.os === os;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      block.querySelectorAll("[data-unix]").forEach((node) => {
+        node.textContent = os === "windows" ? node.dataset.windows : node.dataset.unix;
+      });
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => select(tab.dataset.os));
+    });
+
+    select(prefersWindows ? "windows" : "unix");
+  });
+
   /* --------------------------------------------------------------- nav ---- */
 
   const nav = document.getElementById("nav");

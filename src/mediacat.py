@@ -30,8 +30,9 @@ except ImportError:  # pragma: no cover - Windows
     termios = None
     tty = None
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 APP = "media cat"
+IS_WINDOWS = os.name == "nt"
 
 # --------------------------------------------------------------------------
 # colors
@@ -74,13 +75,34 @@ def clear_line() -> None:
         sys.stdout.flush()
 
 
+def enable_windows_ansi() -> None:
+    """Turn on virtual-terminal escape codes in the Windows console."""
+    if not IS_WINDOWS:
+        return
+    try:
+        import ctypes
+
+        kernel32 = ctypes.windll.kernel32
+        for stream in (-11, -12):  # stdout, stderr
+            handle = kernel32.GetStdHandle(stream)
+            mode = ctypes.c_uint32()
+            if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+                kernel32.SetConsoleMode(handle, mode.value | 0x0004)
+    except Exception:
+        pass
+
+
 # --------------------------------------------------------------------------
 # errors / output
 # --------------------------------------------------------------------------
 
 
 class MediaCatError(Exception):
-    """A user-facing error."""
+    """A user-facing error, with an optional hint printed underneath."""
+
+    def __init__(self, message: str, hint: str | None = None) -> None:
+        super().__init__(message)
+        self.hint = hint
 
 
 class UsageError(MediaCatError):
@@ -168,24 +190,37 @@ def format_eta(text: str) -> str:
 
 
 def share_dir() -> Path:
-    return Path(
-        os.environ.get("MEDIACAT_HOME", str(Path.home() / ".local" / "share" / "mediacat"))
-    ).expanduser()
+    override = os.environ.get("MEDIACAT_HOME")
+    if override:
+        return Path(override).expanduser()
+    if IS_WINDOWS:
+        base = os.environ.get("LOCALAPPDATA")
+        if base:
+            return Path(base) / "mediacat"
+        return Path.home() / "AppData" / "Local" / "mediacat"
+    return Path.home() / ".local" / "share" / "mediacat"
 
 
 def tool_env() -> dict:
     env = os.environ.copy()
-    extra = [str(share_dir() / "bin"), str(share_dir() / "venv" / "bin")]
+    shared = share_dir()
+    venv_bin = shared / "venv" / ("Scripts" if IS_WINDOWS else "bin")
+    extra = [str(shared / "bin"), str(venv_bin)]
     env["PATH"] = os.pathsep.join(extra + [env.get("PATH", "")])
+    # yt-dlp is a Python program: keep its piped output UTF-8 on every OS.
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
     return env
 
 
 def find_ytdlp() -> str | None:
+    shared = share_dir()
     candidates = [
         os.environ.get("MEDIACAT_YTDLP"),
         shutil.which("yt-dlp"),
         str(Path(sys.executable).parent / "yt-dlp"),
-        str(share_dir() / "venv" / "bin" / "yt-dlp"),
+        str(shared / "venv" / "Scripts" / "yt-dlp.exe"),
+        str(shared / "venv" / "bin" / "yt-dlp"),
     ]
     for candidate in candidates:
         if candidate and Path(candidate).exists() and os.access(candidate, os.X_OK):
@@ -196,10 +231,15 @@ def find_ytdlp() -> str | None:
 def require_ytdlp() -> str:
     path = find_ytdlp()
     if not path:
+        installer = (
+            "  irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex"
+            if IS_WINDOWS
+            else "  curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash"
+        )
         raise MediaCatError(
             "yt-dlp is not installed.\n"
             "Install media cat (it bundles yt-dlp):\n"
-            "  curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash\n"
+            f"{installer}\n"
             "Or install it yourself:\n"
             "  python3 -m pip install --user yt-dlp"
         )
@@ -210,6 +250,7 @@ def find_ffmpeg() -> str | None:
     candidates = [
         os.environ.get("MEDIACAT_FFMPEG"),
         shutil.which("ffmpeg"),
+        str(share_dir() / "bin" / "ffmpeg.exe"),
         str(share_dir() / "bin" / "ffmpeg"),
     ]
     for candidate in candidates:
@@ -224,7 +265,13 @@ def ytdlp_version(path: str | None = None) -> str:
         return "not installed"
     try:
         out = subprocess.run(
-            [path, "--version"], capture_output=True, text=True, timeout=20, env=tool_env()
+            [path, "--version"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=20,
+            env=tool_env(),
         )
         return (out.stdout or out.stderr).strip() or "unknown"
     except (OSError, subprocess.SubprocessError):
@@ -661,6 +708,8 @@ def probe(url: str, playlist: bool = False, cookies: str | None = None, timeout:
             cmd,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             env=tool_env(),
         )
@@ -976,6 +1025,8 @@ def run_download(
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             bufsize=1,
             env=tool_env(),
         )
@@ -1125,12 +1176,24 @@ def doctor() -> int:
     else:
         ok = False
         print(f"  {red('✖')} yt-dlp      not installed")
-        print(f"    {dim('curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash')}")
+        installer = (
+            "irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex"
+            if IS_WINDOWS
+            else "curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash"
+        )
+        print(f"    {dim(installer)}")
 
     ffmpeg = find_ffmpeg()
     if ffmpeg:
         try:
-            out = subprocess.run([ffmpeg, "-version"], capture_output=True, text=True, timeout=10)
+            out = subprocess.run(
+                [ffmpeg, "-version"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=10,
+            )
             version = (out.stdout.splitlines() or ["unknown"])[0].split(" version ")[-1].split()[0]
         except (OSError, subprocess.SubprocessError):
             version = "unknown"
@@ -1138,7 +1201,12 @@ def doctor() -> int:
     else:
         ok = False
         print(f"  {red('✖')} ffmpeg      not installed")
-        print(f"    {dim('Linux: sudo apt install ffmpeg · macOS: brew install ffmpeg')}")
+        hint = (
+            "Windows: winget install Gyan.FFmpeg"
+            if IS_WINDOWS
+            else "Linux: sudo apt install ffmpeg · macOS: brew install ffmpeg"
+        )
+        print(f"    {dim(hint)}")
 
     outdir = Path(os.environ.get("MEDIACAT_DIR", "~/Downloads")).expanduser()
     try:
@@ -1168,9 +1236,14 @@ def update() -> int:
     except OSError as exc:
         die(f"Could not run yt-dlp: {exc}")
     if proc.returncode != 0:
+        installer = (
+            "irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex"
+            if IS_WINDOWS
+            else "curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash"
+        )
         die(
             "yt-dlp could not update itself",
-            hint="Reinstall media cat:\n  curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash",
+            hint=f"Reinstall media cat:\n  {installer}",
         )
     print(f"  {green('✔')} yt-dlp {ytdlp_version()} is ready")
     return 0
@@ -1432,6 +1505,7 @@ def open_folder(path: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     global _USE_COLOR
+    enable_windows_ansi()
     parser = build_parser()
     args = parser.parse_args(argv)
     _USE_COLOR = (
@@ -1562,13 +1636,17 @@ def main(argv: list[str] | None = None) -> int:
             )
 
         if not find_ffmpeg():
+            install_hint = (
+                "Windows: winget install Gyan.FFmpeg\n"
+                "Or reinstall media cat to fetch a build."
+                if IS_WINDOWS
+                else "Linux:  sudo apt install ffmpeg\n"
+                "macOS:  brew install ffmpeg\n"
+                "Or reinstall media cat to fetch a static build."
+            )
             raise MediaCatError(
                 "ffmpeg is required to merge video+audio and convert audio.",
-                hint=(
-                    "Linux:  sudo apt install ffmpeg\n"
-                    "macOS:  brew install ffmpeg\n"
-                    "Or reinstall media cat to fetch a static build."
-                ),
+                hint=install_hint,
             )
 
         if interactive:
@@ -1654,6 +1732,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {red('✖')} {bold(str(exc).splitlines()[0])}", file=sys.stderr)
             for line in str(exc).splitlines()[1:]:
                 print(f"    {dim(line)}", file=sys.stderr)
+            if getattr(exc, "hint", None):
+                for line in exc.hint.splitlines():
+                    print(f"    {dim(line)}", file=sys.stderr)
         return 3
     except KeyboardInterrupt:
         clear_line()

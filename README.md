@@ -33,20 +33,34 @@ mediacat audio mp3 320k https://soundcloud.com/...
 
 ## Install
 
+### macOS & Linux
+
 ```bash
 curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash
 ```
 
+### Windows (native, no WSL)
+
+In PowerShell:
+
+```powershell
+irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex
+```
+
 The installer is self-contained:
 
-- checks Python 3.9+
+- checks Python 3.9+ (install it first with `winget install Python.Python.3.12`
+  on Windows)
 - creates a private virtualenv in `~/.local/share/mediacat/`
+  (`%LOCALAPPDATA%\mediacat\` on Windows)
 - installs `yt-dlp` into it
 - installs the `mediacat` command to `~/.local/bin`
-- adds `~/.local/bin` to your `PATH` if needed
-- fetches a static `ffmpeg` on Linux x86_64 if it's missing
+  (`%LOCALAPPDATA%\mediacat\bin\mediacat.cmd` on Windows)
+- adds that folder to your `PATH` if needed
+- fetches a static `ffmpeg` on Linux x86_64 and Windows if it's missing
 
 Open a new terminal afterwards (or `source ~/.bashrc`), then run `mediacat`.
+On Windows, open a new PowerShell window if `mediacat` is not found yet.
 
 ### Install from a clone
 
@@ -56,8 +70,9 @@ cd media-cat
 ./install.sh
 ```
 
-The installer picks up the local `src/mediacat.py` automatically. Use
-`./install.sh --no-ffmpeg` to skip the ffmpeg check.
+On Windows, run `.\install.ps1` from the cloned folder instead. The installer
+picks up the local `src/mediacat.py` automatically. Use `./install.sh
+--no-ffmpeg` or `.\install.ps1 -NoFFmpeg` to skip the ffmpeg check.
 
 ### Requirements
 
@@ -65,10 +80,11 @@ The installer picks up the local `src/mediacat.py` automatically. Use
 | --- | --- |
 | Python 3.9+ | runs the CLI |
 | yt-dlp | extracts and downloads media (bundled by the installer) |
-| ffmpeg | merges video+audio, converts audio formats (bundled on Linux x86_64) |
+| ffmpeg | merges video+audio, converts audio formats (bundled on Linux x86_64 and Windows) |
 
 macOS: `brew install ffmpeg` if the installer can't find one.
-Windows: use WSL and the install command above.
+Windows: the installer downloads a static build; `winget install Gyan.FFmpeg`
+also works.
 
 ---
 
@@ -153,7 +169,7 @@ mediacat mp4 video 1080p <url>
 | `MEDIACAT_DIR` | default save folder |
 | `MEDIACAT_YTDLP` | path to a specific yt-dlp binary |
 | `MEDIACAT_FFMPEG` | path to a specific ffmpeg binary |
-| `MEDIACAT_HOME` | install location (default `~/.local/share/mediacat`) |
+| `MEDIACAT_HOME` | install location (default `~/.local/share/mediacat`, `%LOCALAPPDATA%\mediacat` on Windows) |
 | `NO_COLOR` | disable colors |
 
 ### Scripting
@@ -193,10 +209,12 @@ media-cat/
 ├── tests/                 # unit tests (no network, no yt-dlp)
 ├── scripts/
 │   ├── serve.sh           # preview the landing page
-│   └── uninstall.sh       # remove the app and PATH entry
+│   ├── uninstall.sh       # remove the app and PATH entry (macOS/Linux)
+│   └── uninstall.ps1      # remove the app and PATH entry (Windows)
 ├── index.html             # landing page served by GitHub Pages
 ├── assets/                # page CSS, JS, favicon, preview image
 ├── install.sh             # public installer, served at /install.sh
+├── install.ps1            # Windows installer, served at /install.ps1
 ├── README.md
 └── LICENSE
 ```
@@ -247,10 +265,14 @@ curl -fsSL http://127.0.0.1:8080/install.sh | bash
 
 The page and installer are live at
 <https://muhammadkaifnazeer.github.io/media-cat/>, served from the `main`
-branch by GitHub Pages. The install command is:
+branch by GitHub Pages. The install commands are:
 
 ```bash
 curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash
+```
+
+```powershell
+irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex
 ```
 
 When the installer is piped, it downloads `mediacat.py` from
@@ -267,12 +289,22 @@ same way.
 
 ## Uninstall
 
+macOS / Linux:
+
 ```bash
 ./scripts/uninstall.sh
 ```
 
+Windows (PowerShell):
+
+```powershell
+irm https://muhammadkaifnazeer.github.io/media-cat/scripts/uninstall.ps1 | iex
+```
+
 This removes `~/.local/share/mediacat`, the `~/.local/bin/mediacat` wrapper, and
-the `media cat` PATH block from your shell rc file. Downloads are never touched.
+the `media cat` PATH block from your shell rc file (or
+`%LOCALAPPDATA%\mediacat` and its PATH entry on Windows). Downloads are never
+touched.
 
 ---
 
@@ -282,7 +314,7 @@ the `media cat` PATH block from your shell rc file. Downloads are never touched.
 `python3 -m pip install --user yt-dlp`.
 
 **"ffmpeg is required"** — Linux: `sudo apt install ffmpeg`; macOS:
-`brew install ffmpeg`.
+`brew install ffmpeg`; Windows: `winget install Gyan.FFmpeg`.
 
 **The command stops with `[1]+ Stopped`, or says it is running in the
 background** — the shell split your link at an unquoted `&` (common with

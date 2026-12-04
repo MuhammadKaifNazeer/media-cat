@@ -44,23 +44,26 @@
   <main id="main">
     <section class="hero wrap" id="top">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> v1.0 · open source · yt-dlp inside</p>
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> v1.2 · macos · linux · windows</p>
         <h1>Download <em>anything.</em><br><span class="nowrap">One command.</span></h1>
         <p class="lede">Paste a YouTube, TikTok, Instagram, X, or SoundCloud link. media cat asks what you want — video or audio, format, resolution — then saves the file and tells you exactly where it landed.</p>
 
-        <div class="install" id="install">
+        <div class="install install-block" id="install">
           <div class="install-label">
             <span>Install</span>
-            <span class="install-os">macOS &amp; Linux</span>
+            <div class="install-tabs" role="tablist" aria-label="Choose your platform">
+              <button class="install-tab is-active" type="button" role="tab" aria-selected="true" data-os="unix">macOS / Linux</button>
+              <button class="install-tab" type="button" role="tab" aria-selected="false" data-os="windows">Windows</button>
+            </div>
           </div>
           <div class="install-row">
-            <code id="install-command">curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh <wbr>| bash</code>
+            <code id="install-command" data-unix="curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash" data-windows="irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex">curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh <wbr>| bash</code>
             <button class="copy" type="button" data-copy="#install-command" aria-label="Copy install command" title="Copy install command">
               <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor"/></svg>
               <span>Copy</span>
             </button>
           </div>
-          <p class="install-foot">Python 3.9+ · yt-dlp bundled · ffmpeg handled · no account</p>
+          <p class="install-foot" data-unix="Python 3.9+ · yt-dlp bundled · ffmpeg handled · no account" data-windows="PowerShell 5.1+ · Python 3.9+ · yt-dlp bundled · ffmpeg handled">Python 3.9+ · yt-dlp bundled · ffmpeg handled · no account</p>
         </div>
 
         <div class="hero-actions">
@@ -86,9 +89,8 @@
               <span class="strong">Big Buck Bunny</span> <span class="faint">· Blender Foundation · 10:34</span>
             </div>
 
-            <div class="tl" data-step data-delay="520"><span class="q">?</span> What do you want to download? <span class="a">Video</span></div>
-            <div class="tl" data-step data-delay="480"><span class="q">?</span> Which video format? <span class="a">MP4</span></div>
-            <div class="tl" data-step data-delay="480"><span class="q">?</span> Which resolution? <span class="a">1080p · Full HD</span> <span class="faint">~74.2 MB</span></div>
+            <div class="tl" data-step data-delay="520"><span class="q">?</span> How do you want to download? <span class="a">Default</span></div>
+            <div class="tl" data-step data-delay="480"><span class="faint">Video · MP4 · best available · ~/Downloads</span></div>
 
             <div class="tl progress" data-step data-delay="760">
               <span class="down">↓</span> <span class="pct">100%</span>
@@ -221,7 +223,7 @@
             <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg>
           </span>
           <h3>Yours, locally</h3>
-          <p>No accounts, no ads, no uploads, no “sign in to continue”. Files land in <code>~/Downloads</code> — or wherever you point it.</p>
+          <p>No accounts, no ads, no uploads, no “sign in to continue”. Files land in <code>~/Downloads</code> (<code>%USERPROFILE%\Downloads</code> on Windows) — or wherever you point it.</p>
         </article>
       </div>
     </section>
@@ -291,11 +293,11 @@
           </details>
           <details>
             <summary>Do I need ffmpeg?</summary>
-            <div class="faq-a">Yes, for merging video with audio and converting audio formats. The installer checks for it and fetches a static build on Linux if it's missing. On macOS: <code>brew install ffmpeg</code>.</div>
+            <div class="faq-a">Yes, for merging video with audio and converting audio formats. The installer checks for it and fetches a static build on Linux and Windows if it's missing (about 90 MB). On macOS: <code>brew install ffmpeg</code>. On Windows you can also run <code>winget install Gyan.FFmpeg</code>.</div>
           </details>
           <details>
             <summary>Where do the files go?</summary>
-            <div class="faq-a"><code>~/Downloads</code> by default. Pass <code>-o ~/Videos</code>, set <code>MEDIACAT_DIR</code>, or change it at the prompt. The exact path is printed when the download finishes.</div>
+            <div class="faq-a"><code>~/Downloads</code> by default (<code>%USERPROFILE%\Downloads</code> on Windows). Pass <code>-o ~/Videos</code>, set <code>MEDIACAT_DIR</code>, or change it at the prompt. The exact path is printed when the download finishes.</div>
           </details>
           <details>
             <summary>Why did my command stop or run in the background?</summary>
@@ -303,7 +305,7 @@
           </details>
           <details>
             <summary>Does it work on Windows?</summary>
-            <div class="faq-a">Native Windows isn't supported yet — use WSL (Ubuntu) and the same install command. macOS and Linux work directly.</div>
+            <div class="faq-a">Yes — natively, no WSL. Run <code>irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex</code> in PowerShell 5.1 or 7. The installer sets up a private Python environment in <code>%LOCALAPPDATA%\mediacat</code>, adds <code>mediacat</code> to your user PATH, and can fetch ffmpeg. macOS and Linux use the shell one-liner.</div>
           </details>
           <details>
             <summary>What does it cost?</summary>
@@ -324,15 +326,19 @@
           <h2>Install it once.<br><span class="muted">Use it forever.</span></h2>
           <p class="section-sub">No account. No background service. Just a command that gets the file.</p>
         </div>
-        <div class="cta-install">
+        <div class="cta-install install-block">
+          <div class="install-tabs cta-tabs" role="tablist" aria-label="Choose your platform">
+            <button class="install-tab is-active" type="button" role="tab" aria-selected="true" data-os="unix">macOS / Linux</button>
+            <button class="install-tab" type="button" role="tab" aria-selected="false" data-os="windows">Windows</button>
+          </div>
           <div class="install-row">
-            <code id="install-command-2">curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh <wbr>| bash</code>
+            <code id="install-command-2" data-unix="curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash" data-windows="irm https://muhammadkaifnazeer.github.io/media-cat/install.ps1 | iex">curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh <wbr>| bash</code>
             <button class="copy" type="button" data-copy="#install-command-2" aria-label="Copy install command" title="Copy install command">
               <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor"/></svg>
               <span>Copy</span>
             </button>
           </div>
-          <p class="install-foot">Then run <code>mediacat &lt;url&gt;</code> and answer three questions.</p>
+          <p class="install-foot" data-unix="Then run mediacat &lt;url&gt; and answer three questions." data-windows="Then run mediacat &quot;&lt;url&gt;&quot; in PowerShell.">Then run <code>mediacat &lt;url&gt;</code> and answer three questions.</p>
         </div>
       </div>
     </section>
@@ -362,7 +368,7 @@
       </div>
       <div class="footer-meta">
         <span>MIT licensed</span>
-        <span>v1.0.0</span>
+        <span>v1.2.0</span>
         <span class="footer-legal">Use for media you have the right to download.</span>
       </div>
     </div>
