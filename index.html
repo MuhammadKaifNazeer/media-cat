@@ -109,7 +109,7 @@
 
         <div class="demo-note">
           <span class="demo-note-line" aria-hidden="true"></span>
-          <p>or answer nothing: <code>mediacat video mp4 1080p &lt;url&gt;</code></p>
+          <p>or answer nothing: <code>mediacat -d &lt;url&gt;</code></p>
         </div>
       </div>
     </section>
@@ -144,9 +144,8 @@
           </div>
           <div class="mini-term">
             <div><span class="prompt">$</span> mediacat <span class="faint">youtu.be/aqz-KE-bpKQ</span></div>
-            <div><span class="q">?</span> video or audio <span class="a">video</span></div>
-            <div><span class="q">?</span> format <span class="a">mp4</span></div>
-            <div><span class="q">?</span> resolution <span class="a">1080p</span></div>
+            <div><span class="q">?</span> Default or Customize? <span class="a">Default</span></div>
+            <div><span class="faint">video · mp4 · best available</span></div>
             <div><span class="ok">✔</span> saved to <span class="path">~/Downloads</span> <span class="faint">12.4s</span></div>
           </div>
         </article>
@@ -160,7 +159,7 @@
             </div>
           </div>
           <div class="mini-term">
-            <div><span class="prompt">$</span> mediacat video mp4 1080p <span class="faint">&lt;url&gt;</span></div>
+            <div><span class="prompt">$</span> mediacat -d <span class="faint">&lt;url&gt;</span></div>
             <div><span class="down">↓</span> 100% <span class="blocks">████████████</span> <span class="faint">74.2 MB</span></div>
             <div><span class="ok">✔</span> saved to <span class="path">~/Downloads</span> <span class="faint">12.4s</span></div>
             <div class="blank-line" aria-hidden="true">&nbsp;</div>
@@ -206,7 +205,7 @@
             <svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l0-8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
           </span>
           <h3>Zero-question mode</h3>
-          <p><code>mediacat video mp4 1080p &lt;url&gt;</code> skips every prompt. Put the flags in any order; media cat figures out the rest.</p>
+          <p><code>mediacat -d &lt;url&gt;</code> picks smart defaults, while <code>mediacat video mp4 1080p &lt;url&gt;</code> takes exact choices. Either way, zero prompts.</p>
         </article>
 
         <article class="feature reveal">
@@ -239,11 +238,15 @@
         <div class="cheat reveal">
           <div class="cheat-row">
             <code><span class="prompt">$</span> mediacat &lt;url&gt;</code>
-            <span>ask me everything</span>
+            <span>Default or Customize</span>
+          </div>
+          <div class="cheat-row">
+            <code><span class="prompt">$</span> mediacat -d &lt;url&gt;</code>
+            <span>zero questions · smart defaults</span>
           </div>
           <div class="cheat-row">
             <code><span class="prompt">$</span> mediacat video mp4 1080p &lt;url&gt;</code>
-            <span>zero questions</span>
+            <span>exact choices, no prompts</span>
           </div>
           <div class="cheat-row">
             <code><span class="prompt">$</span> mediacat audio mp3 320k &lt;url&gt;</code>

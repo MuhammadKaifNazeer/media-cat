@@ -81,14 +81,28 @@ mediacat <url>
 ```
 
 1. media cat reads the link and shows the title, channel, and duration.
-2. Pick **Video** or **Audio**.
-3. Pick a **format**.
-4. Pick a **resolution** (video) or **bitrate** (audio).
-5. Confirm the save folder.
-6. Watch the progress bar. The final path is printed when it's done.
+2. Pick **Default** or **Customize**.
+3. **Default** immediately downloads Video · MP4 · best available (or Audio ·
+   MP3 · 320 kbps for audio-only links) into `~/Downloads`.
+4. **Customize** then asks for type, format, resolution/bitrate, and folder.
+5. Watch the progress bar. The final path is printed when it's done.
 
 Use `↑`/`↓` (or `j`/`k`, or the number keys) and `Enter`. `q` or `Ctrl+C`
 cancels.
+
+### Defaults, no questions
+
+```bash
+mediacat -d <url>
+```
+
+`-d`/`--defaults` skips the menu entirely: MP4 + best resolution for video,
+MP3 + 320 kbps for audio-only links, saved to `~/Downloads`. Explicit arguments
+still win:
+
+```bash
+mediacat -d video mp4 720p -o ~/Videos <url>
+```
 
 ### One-liner
 
@@ -114,6 +128,7 @@ mediacat mp4 video 1080p <url>
 -t, --type video|audio
 -f, --format mp4|webm|mkv|mp3|m4a|opus|ogg|wav|flac|aac
 -q, --quality 4320p|2160p|1440p|1080p|720p|480p|360p|best (also 4k, 2k, 1080p)
+-d, --defaults              skip every question; smart video/audio defaults
 -o, --dir PATH              save folder (default ~/Downloads)
 -n, --name NAME             custom filename or yt-dlp template
     --cookies FILE          cookies.txt for private/age-gated media

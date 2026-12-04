@@ -30,7 +30,7 @@ except ImportError:  # pragma: no cover - Windows
     termios = None
     tty = None
 
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 APP = "media cat"
 
 # --------------------------------------------------------------------------
@@ -1207,16 +1207,86 @@ def default_outdir() -> Path:
     return Path(raw).expanduser()
 
 
+def pretty_path(path: Path) -> str:
+    home = str(Path.home())
+    text = str(path)
+    if text == home:
+        return "~"
+    if text.startswith(home + os.sep):
+        return "~" + text[len(home):]
+    return text
+
+
+def source_type(info: dict) -> str:
+    """Guess whether a link is video or audio from the formats it offers."""
+    formats = info.get("formats") or []
+    saw_audio = False
+    for fmt in formats:
+        vcodec = fmt.get("vcodec")
+        if vcodec and vcodec != "none":
+            return "video"
+        if fmt.get("acodec") not in (None, "none"):
+            saw_audio = True
+    if info.get("vcodec") not in (None, "none"):
+        return "video"
+    if info.get("width") or info.get("height"):
+        return "video"
+    ext = (info.get("ext") or "").lower()
+    if ext in AUDIO_FORMATS or info.get("acodec") not in (None, "none"):
+        return "audio"
+    return "audio" if saw_audio else "video"
+
+
+def default_plan(info: dict, outdir: Path | None = None) -> dict:
+    kind = source_type(info)
+    plan = {
+        "type": kind,
+        "format": "mp4" if kind == "video" else "mp3",
+        "quality": "best" if kind == "video" else None,
+        "bitrate": None if kind == "video" else "320",
+        "outdir": str(outdir or default_outdir()),
+    }
+    return plan
+
+
 def resolve_interactive(parsed: dict, info: dict, args: argparse.Namespace) -> dict:
     media_type = infer_type(parsed)
 
-    if media_type is None:
+    choices_missing = (
+        media_type is None
+        and parsed["format"] is None
+        and parsed["quality"] is None
+        and parsed["bitrate"] is None
+    )
+    if choices_missing:
+        outdir = Path(parsed["outdir"]).expanduser() if parsed.get("outdir") else default_outdir()
+        plan = default_plan(info, outdir)
+        if plan["type"] == "video":
+            summary = f"Video · MP4 · best available · {pretty_path(outdir)}"
+        else:
+            summary = f"Audio · MP3 · 320 kbps · {pretty_path(outdir)}"
         choice = choose(
-            "What do you want to download?",
-            [TYPE_LABELS["video"], TYPE_LABELS["audio"]],
+            "How do you want to download?",
+            [
+                ("Default", summary),
+                ("Customize", "choose type, format, quality and folder"),
+            ],
             default=0,
         )
-        media_type = "video" if choice == 0 else "audio"
+        if choice == 0:
+            parsed.update(plan)
+            return parsed
+
+    if media_type is None:
+        if source_type(info) == "audio":
+            media_type = "audio"
+        else:
+            choice = choose(
+                "What do you want to download?",
+                [TYPE_LABELS["video"], TYPE_LABELS["audio"]],
+                default=0,
+            )
+            media_type = "video" if choice == 0 else "audio"
 
     # If the format implies a different type, prefer the format's type.
     if parsed["format"]:
@@ -1285,10 +1355,13 @@ def resolve_interactive(parsed: dict, info: dict, args: argparse.Namespace) -> d
 EXAMPLES = """\
 examples:
   mediacat https://youtu.be/dQw4w9WgXcQ
-      ask a few questions, then download
+      choose Default or Customize, then download
+
+  mediacat -d https://youtu.be/dQw4w9WgXcQ
+      smart defaults, zero questions
 
   mediacat video mp4 1080p https://youtu.be/dQw4w9WgXcQ
-      skip every question
+      exact choices, zero questions
 
   mediacat audio mp3 320k https://soundcloud.com/...
       rip the audio only
@@ -1320,6 +1393,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("-f", "--format", help="container/format (mp4, webm, mkv, mp3, m4a, opus, wav, flac)")
     parser.add_argument("-q", "--quality", help="video height (1080p, 720p, 4k) or 'best'")
     parser.add_argument("-o", "--dir", dest="outdir", help="folder to save into (default: ~/Downloads)")
+    parser.add_argument(
+        "-d",
+        "--defaults",
+        action="store_true",
+        help="skip every question and download with smart defaults",
+    )
     parser.add_argument("-n", "--name", help="custom output name (template or filename)")
     parser.add_argument("--cookies", help="path to a cookies.txt file (for private/age-gated media)")
     parser.add_argument("--playlist", action="store_true", help="download the whole playlist")
@@ -1389,6 +1468,7 @@ def main(argv: list[str] | None = None) -> int:
         interactive = (
             not args.json
             and not args.yes
+            and not args.defaults
             and sys.stdin.isatty()
             and (needs_answers(parsed) or not parsed["urls"])
         )
@@ -1446,7 +1526,7 @@ def main(argv: list[str] | None = None) -> int:
             parsed = resolve_interactive(parsed, info, args)
 
         # Fill anything still missing with sensible defaults.
-        media_type = infer_type(parsed) or "video"
+        media_type = infer_type(parsed) or source_type(info)
         parsed["type"] = media_type
         fmt = parsed["format"] or ("mp3" if media_type == "audio" else "mp4")
         parsed["format"] = fmt
@@ -1469,6 +1549,18 @@ def main(argv: list[str] | None = None) -> int:
         if not os.access(outdir, os.W_OK):
             raise MediaCatError(f"Can't write to {outdir}. Pick another folder with --dir.")
 
+        if args.defaults and not args.json:
+            show_info(info)
+            chosen = (
+                "best available"
+                if media_type == "video"
+                else f"{parsed['bitrate']} kbps"
+            )
+            print(
+                f"  {dim('Defaults')}  {media_type.title()} · {fmt.upper()} · "
+                f"{chosen} · {pretty_path(outdir)}"
+            )
+
         if not find_ffmpeg():
             raise MediaCatError(
                 "ffmpeg is required to merge video+audio and convert audio.",
@@ -1487,7 +1579,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             print()
             print(
-                f"  {dim('Ready')}  {fmt.upper()} · {quality_text} · {dim(str(outdir))}"
+                f"  {dim('Ready')}  {fmt.upper()} · {quality_text} · {dim(pretty_path(outdir))}"
             )
             print()
 

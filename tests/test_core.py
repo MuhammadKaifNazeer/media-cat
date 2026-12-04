@@ -163,6 +163,41 @@ class FormatBuilderTests(unittest.TestCase):
         self.assertIn("--yes-playlist", args)
 
 
+class DefaultsTests(unittest.TestCase):
+    def test_source_type_detects_video(self):
+        info = {
+            "formats": [
+                {"vcodec": "none", "acodec": "aac"},
+                {"vcodec": "h264", "acodec": "none"},
+            ]
+        }
+        self.assertEqual(mc.source_type(info), "video")
+
+    def test_source_type_detects_audio_only(self):
+        info = {"formats": [{"vcodec": "none", "acodec": "mp3", "ext": "mp3"}]}
+        self.assertEqual(mc.source_type(info), "audio")
+
+    def test_default_plan_for_video(self):
+        plan = mc.default_plan({"formats": [{"vcodec": "h264"}]}, Path("/tmp/x"))
+        self.assertEqual(plan["type"], "video")
+        self.assertEqual(plan["format"], "mp4")
+        self.assertEqual(plan["quality"], "best")
+        self.assertIsNone(plan["bitrate"])
+
+    def test_default_plan_for_audio(self):
+        plan = mc.default_plan(
+            {"formats": [{"vcodec": "none", "acodec": "mp3"}]}, Path("/tmp/x")
+        )
+        self.assertEqual(plan["type"], "audio")
+        self.assertEqual(plan["format"], "mp3")
+        self.assertIsNone(plan["quality"])
+        self.assertEqual(plan["bitrate"], "320")
+
+    def test_parser_accepts_defaults_flag(self):
+        args = mc.build_parser().parse_args(["-d", "https://example.com/a"])
+        self.assertTrue(args.defaults)
+
+
 class DisplayTests(unittest.TestCase):
     def test_human_size(self):
         self.assertEqual(mc.human_size(0), "—")
