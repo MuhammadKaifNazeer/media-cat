@@ -16,7 +16,7 @@
 #
 set -Eeuo pipefail
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 APP="media cat"
 SHARE="${MEDIACAT_HOME:-$HOME/.local/share/mediacat}"
 BIN_DIR="$HOME/.local/bin"
@@ -106,10 +106,10 @@ ok "yt-dlp $YTDLP_VERSION"
 LOCAL_SRC=""
 if [ -n "${MEDIACAT_SOURCE:-}" ]; then
   LOCAL_SRC="$MEDIACAT_SOURCE"
-elif [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/mediacat.py" ]; then
-  LOCAL_SRC="$SCRIPT_DIR/mediacat.py"
-elif [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/../mediacat.py" ]; then
-  LOCAL_SRC="$SCRIPT_DIR/../mediacat.py"
+elif [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/src/mediacat.py" ]; then
+  LOCAL_SRC="$SCRIPT_DIR/src/mediacat.py"
+elif [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/../src/mediacat.py" ]; then
+  LOCAL_SRC="$SCRIPT_DIR/../src/mediacat.py"
 fi
 
 if [ -n "$LOCAL_SRC" ] && [ "${LOCAL_SRC#http}" = "$LOCAL_SRC" ]; then
@@ -121,7 +121,7 @@ elif [ -n "$LOCAL_SRC" ]; then
     || fail "could not download mediacat.py from $LOCAL_SRC"
 else
   step "downloading media cat…"
-  curl -fsSL --retry 3 "$RAW_BASE/mediacat.py" -o "$SHARE/mediacat.py" \
+  curl -fsSL --retry 3 "$RAW_BASE/src/mediacat.py" -o "$SHARE/mediacat.py" \
     || fail "could not download mediacat.py. Set MEDIACAT_RAW_BASE to your repo and retry."
 fi
 

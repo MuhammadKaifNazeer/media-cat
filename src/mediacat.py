@@ -30,7 +30,7 @@ except ImportError:  # pragma: no cover - Windows
     termios = None
     tty = None
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 APP = "media cat"
 
 # --------------------------------------------------------------------------
@@ -352,7 +352,9 @@ def choose(title: str, options: list[tuple[str, str]], default: int = 0) -> int:
     desc_width = max(12, min(62, width - 34))
 
     try:
-        tty.setraw(fd)
+        # cbreak (not raw) keeps the terminal's output processing on, so "\n"
+        # still returns to column 0. Raw mode makes every redraw march right.
+        tty.setcbreak(fd)
         sys.stdout.write("\033[?25l")
         sys.stdout.flush()
         while True:
@@ -666,46 +668,89 @@ def probe(url: str, playlist: bool = False, cookies: str | None = None, timeout:
         raise MediaCatError("The site returned something media cat couldn't read. Try updating yt-dlp.")
 
 
+def _format_bytes(fmt: dict) -> int:
+    try:
+        return int(fmt.get("filesize") or fmt.get("filesize_approx") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 def height_sizes(info: dict) -> dict[int, dict]:
-    """Map available video heights to approximate bytes and a representative width."""
+    """Map available video heights to estimated bytes and a representative width.
+
+    Mirrors the default picker: best video-only stream at that height plus the
+    best audio stream. Progressive formats (video and audio in one file) are
+    used as-is when the site offers no separate streams.
+    """
     formats = info.get("formats") or []
-    audio_best = 0
-    heights: dict[int, dict] = {}
+    audio_m4a = 0
+    audio_any = 0
+    video_only: dict[int, dict] = {}
+    progressive: dict[int, dict] = {}
+
     for fmt in formats:
+        if fmt.get("ext") == "mhtml" or str(fmt.get("format_id", "")).startswith("sb"):
+            continue
         vcodec = fmt.get("vcodec") or "none"
         acodec = fmt.get("acodec") or "none"
-        if vcodec != "none":
-            height = fmt.get("height")
-            if not height:
-                continue
-            try:
-                height = int(height)
-            except (TypeError, ValueError):
-                continue
-            size = int(fmt.get("filesize") or fmt.get("filesize_approx") or 0)
-            width = fmt.get("width")
-            try:
-                width = int(width) if width else 0
-            except (TypeError, ValueError):
-                width = 0
-            current = heights.get(height)
-            if current is None or size > current["size"]:
-                heights[height] = {"size": size, "width": width}
-            elif width and not current.get("width"):
-                current["width"] = width
-        elif acodec != "none":
-            size = fmt.get("filesize") or fmt.get("filesize_approx") or 0
-            audio_best = max(audio_best, int(size))
+        size = _format_bytes(fmt)
 
-    for height, meta in heights.items():
-        if meta["size"]:
-            meta["size"] += audio_best
+        if vcodec == "none":
+            if acodec != "none":
+                audio_any = max(audio_any, size)
+                if fmt.get("ext") == "m4a":
+                    audio_m4a = max(audio_m4a, size)
+            continue
+
+        try:
+            height = int(fmt.get("height") or 0)
+        except (TypeError, ValueError):
+            continue
+        if not height:
+            continue
+        try:
+            width = int(fmt.get("width") or 0)
+        except (TypeError, ValueError):
+            width = 0
+
+        bucket = video_only if acodec == "none" else progressive
+        current = bucket.get(height)
+        if current is None or size > current["size"]:
+            bucket[height] = {"size": size, "width": width}
+        elif width and not current.get("width"):
+            current["width"] = width
+
+    audio_best = audio_m4a or audio_any
+    heights: dict[int, dict] = {}
+    for height in set(video_only) | set(progressive):
+        video = video_only.get(height)
+        both = progressive.get(height)
+        if video and video["size"]:
+            size = video["size"] + audio_best
+            width = video["width"] or (both or {}).get("width", 0)
+        elif both:
+            size = both["size"]
+            width = both["width"]
+        else:
+            size = 0
+            width = (video or both or {}).get("width", 0)
+        heights[height] = {"size": size, "width": width}
     return heights
 
 
+def _option_size(size: int) -> str:
+    return f"~{human_size(size)}" if size else "size unknown"
+
+
 def quality_options(info: dict) -> tuple[list[tuple[str, str]], dict[int, dict]]:
-    options = [("Best available", "highest quality the site offers")]
     sizes = height_sizes(info)
+    best_size = max((meta.get("size") or 0 for meta in sizes.values()), default=0)
+    best_desc = (
+        f"highest quality · {_option_size(best_size)}"
+        if best_size
+        else "highest quality the site offers"
+    )
+    options = [("Best available", best_desc)]
     for height in sorted(sizes, reverse=True):
         meta = sizes[height]
         width = meta.get("width") or 0
@@ -714,7 +759,7 @@ def quality_options(info: dict) -> tuple[list[tuple[str, str]], dict[int, dict]]
             label = f"{width}×{height}"
         else:
             label = QUALITY_NAMES.get(str(height), f"{height}p")
-        options.append((label, human_size(size) if size else f"{height}p"))
+        options.append((label, _option_size(size)))
     return options, sizes
 
 
@@ -1184,7 +1229,9 @@ def resolve_interactive(parsed: dict, info: dict, args: argparse.Namespace) -> d
             if len(options) == 1:
                 parsed["quality"] = "best"
             else:
-                choice = choose("Which resolution?", options, default=0)
+                choice = choose(
+                    "Which resolution? · estimated size", options, default=0
+                )
                 parsed["quality"] = "best" if choice == 0 else str(
                     sorted(sizes, reverse=True)[choice - 1]
                 )
@@ -1193,12 +1240,14 @@ def resolve_interactive(parsed: dict, info: dict, args: argparse.Namespace) -> d
         parsed["quality"] = None
         if parsed["bitrate"] is None and fmt not in LOSSLESS_FORMATS:
             rates = ["320", "256", "192", "128"]
-            options = [
-                ("320 kbps", "best quality · larger files"),
-                ("256 kbps", "great quality"),
-                ("192 kbps", "balanced"),
-                ("128 kbps", "smallest files"),
-            ]
+            notes = ["best quality", "great quality", "balanced", "smallest files"]
+            duration = info.get("duration") or 0
+            options = []
+            for rate, note in zip(rates, notes):
+                if duration:
+                    size = int(float(duration) * int(rate) * 1000 / 8)
+                    note = f"~{human_size(size)} · {note}"
+                options.append((f"{rate} kbps", note))
             choice = choose("Which audio bitrate?", options, default=0)
             parsed["bitrate"] = rates[choice]
         elif parsed["bitrate"] is None:

@@ -56,7 +56,7 @@ cd media-cat
 ./install.sh
 ```
 
-The installer picks up the local `mediacat.py` automatically. Use
+The installer picks up the local `src/mediacat.py` automatically. Use
 `./install.sh --no-ffmpeg` to skip the ffmpeg check.
 
 ### Requirements
@@ -170,11 +170,32 @@ download/probe failure, `130` cancelled.
 
 ---
 
+## Project layout
+
+```
+media-cat/
+├── src/mediacat.py        # the CLI (single file, standard library only)
+├── tests/                 # unit tests (no network, no yt-dlp)
+├── scripts/
+│   ├── serve.sh           # preview the landing page
+│   └── uninstall.sh       # remove the app and PATH entry
+├── index.html             # landing page served by GitHub Pages
+├── assets/                # page CSS, JS, favicon, preview image
+├── install.sh             # public installer, served at /install.sh
+├── README.md
+└── LICENSE
+```
+
+`install.sh` stays at the repository root so the published one-liner keeps a
+stable `/install.sh` URL.
+
+---
+
 ## How it works
 
-`mediacat.py` is a single-file Python program with no dependencies beyond the
-standard library. It shells out to `yt-dlp` for extraction/downloading and to
-`ffmpeg` for merging and conversion.
+`src/mediacat.py` is a single-file Python program with no dependencies beyond
+the standard library. It shells out to `yt-dlp` for extraction/downloading and
+to `ffmpeg` for merging and conversion.
 
 - Reads metadata with `yt-dlp --dump-single-json` (once per link).
 - Shows only the resolutions the source actually offers, with size estimates.
@@ -198,7 +219,7 @@ contains the install command, an animated terminal demo, the command cheat
 sheet, and the FAQ.
 
 ```bash
-./serve.sh          # http://127.0.0.1:8080
+./scripts/serve.sh          # http://127.0.0.1:8080
 ```
 
 Test the real install flow from the local server:
@@ -222,7 +243,7 @@ When the installer is piped, it downloads `mediacat.py` from
 (override with `MEDIACAT_RAW_BASE`).
 
 To use a custom domain, point it at the Pages site and replace the install URL
-in `index.html` (two places), `README.md`, `mediacat.py`, and `install.sh`.
+in `index.html` (two places), `README.md`, `src/mediacat.py`, and `install.sh`.
 
 If the site is only local, use the local server command above — it works the
 same way.
@@ -232,7 +253,7 @@ same way.
 ## Uninstall
 
 ```bash
-./uninstall.sh
+./scripts/uninstall.sh
 ```
 
 This removes `~/.local/share/mediacat`, the `~/.local/bin/mediacat` wrapper, and

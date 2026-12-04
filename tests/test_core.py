@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import mediacat as mc  # noqa: E402
 
@@ -197,9 +197,36 @@ class DisplayTests(unittest.TestCase):
         }
         options, sizes = mc.quality_options(info)
         labels = [label for label, _ in options]
+        descriptions = [description for _, description in options]
         self.assertIn("576×1024", labels)
         self.assertIn("720×1280", labels)
         self.assertEqual(sizes[1280]["size"], 2300)
+        self.assertIn("~2.2 KB", descriptions[0])
+        self.assertTrue(any(description.startswith("~") for description in descriptions[1:]))
+
+    def test_progressive_format_is_not_double_counted(self):
+        info = {
+            "formats": [
+                {
+                    "height": 720,
+                    "width": 1280,
+                    "vcodec": "h264",
+                    "acodec": "aac",
+                    "filesize": 5000,
+                }
+            ]
+        }
+        sizes = mc.height_sizes(info)
+        self.assertEqual(sizes[720]["size"], 5000)
+
+    def test_unknown_sizes_are_labelled(self):
+        info = {
+            "formats": [
+                {"height": 720, "width": 1280, "vcodec": "h264", "acodec": "none"},
+            ]
+        }
+        options, _ = mc.quality_options(info)
+        self.assertEqual(options[1][1], "size unknown")
 
 
 if __name__ == "__main__":

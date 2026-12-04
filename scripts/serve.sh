@@ -2,7 +2,7 @@
 # Preview the media cat landing page locally.
 set -euo pipefail
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 PORT="${1:-8080}"
 
 printf '\n  media cat site\n'
