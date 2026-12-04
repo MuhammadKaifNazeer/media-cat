@@ -48,6 +48,18 @@ jobs:
             throw "the audio defaults were not picked"
           }
 
+      - name: Published one-liner
+        if: github.event_name != 'pull_request'
+        run: |
+          $env:MEDIACAT_HOME = Join-Path $env:RUNNER_TEMP "mediacat-piped"
+          irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/install.ps1 | iex
+          $env:Path = "$env:MEDIACAT_HOME\bin;$env:Path"
+          mediacat --version
+          .\scripts\uninstall.ps1
+          if (Test-Path $env:MEDIACAT_HOME) {
+            throw "the piped uninstall left files behind"
+          }
+
       - name: Uninstall
         run: |
           .\scripts\uninstall.ps1
