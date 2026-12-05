@@ -1047,9 +1047,21 @@ def run_download(
         sys.stdout.write("\033[?25l")
         sys.stdout.flush()
 
+    spinner = Spinner("Starting download…") if writer else None
+    if spinner:
+        spinner.__enter__()
+    saw_output = False
+
     try:
         assert proc.stdout is not None
         for line in proc.stdout:
+            if not saw_output:
+                saw_output = True
+                if spinner:
+                    spinner.__exit__(None, None, None)
+                    spinner = None
+                    sys.stdout.write("\033[?25l")
+                    sys.stdout.flush()
             line = line.rstrip("\n")
             if line.startswith(PROGRESS_PREFIX):
                 if writer:
@@ -1076,6 +1088,8 @@ def run_download(
             proc.kill()
         raise
     finally:
+        if spinner:
+            spinner.__exit__(None, None, None)
         stderr_thread.join(timeout=2)
         if writer:
             sys.stdout.write("\r\033[2K\033[?25h")
@@ -1327,8 +1341,49 @@ def default_plan(info: dict, outdir: Path | None = None) -> dict:
         "quality": "best" if kind == "video" else None,
         "bitrate": None if kind == "video" else "320",
         "outdir": str(outdir or default_outdir()),
+        "size": estimate_size(info, kind),
     }
     return plan
+
+
+def estimate_size(
+    info: dict, media_type: str, quality: str = "best", bitrate: str = "320"
+) -> int:
+    """Estimate the finished file size for a chosen type/quality/bitrate."""
+    if media_type == "audio":
+        try:
+            rate = 0 if str(bitrate) in ("", "0", "None") else int(bitrate)
+        except (TypeError, ValueError):
+            rate = 320
+        try:
+            duration = float(info.get("duration") or 0)
+        except (TypeError, ValueError):
+            duration = 0
+        if rate and duration:
+            return int(duration * rate * 1000 / 8)
+        # No duration: fall back to the largest audio stream the site offers.
+        best = 0
+        for fmt in info.get("formats") or []:
+            if (fmt.get("vcodec") or "none") == "none" and (
+                fmt.get("acodec") or "none"
+            ) != "none":
+                best = max(best, _format_bytes(fmt))
+        return best
+
+    heights = height_sizes(info)
+    if quality and quality != "best":
+        try:
+            height = int(quality)
+        except (TypeError, ValueError):
+            height = 0
+        meta = heights.get(height)
+        if meta:
+            return meta.get("size") or 0
+    return max((meta.get("size") or 0 for meta in heights.values()), default=0)
+
+
+def size_hint(size: int) -> str:
+    return f" · ~{human_size(size)}" if size else ""
 
 
 def resolve_interactive(parsed: dict, info: dict, args: argparse.Namespace) -> dict:
@@ -1343,10 +1398,11 @@ def resolve_interactive(parsed: dict, info: dict, args: argparse.Namespace) -> d
     if choices_missing:
         outdir = Path(parsed["outdir"]).expanduser() if parsed.get("outdir") else default_outdir()
         plan = default_plan(info, outdir)
+        size = size_hint(plan.get("size") or 0)
         if plan["type"] == "video":
-            summary = f"Video · MP4 · best available · {pretty_path(outdir)}"
+            summary = f"Video · MP4 · best available{size} · {pretty_path(outdir)}"
         else:
-            summary = f"Audio · MP3 · 320 kbps · {pretty_path(outdir)}"
+            summary = f"Audio · MP3 · 320 kbps{size} · {pretty_path(outdir)}"
         choice = choose(
             "How do you want to download?",
             [
@@ -1634,14 +1690,18 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.defaults and not args.json:
             show_info(info)
-            chosen = (
-                "best available"
-                if media_type == "video"
-                else f"{parsed['bitrate']} kbps"
+            chosen = quality_text(
+                media_type, parsed["quality"] or "best", parsed.get("bitrate") or "320"
+            )
+            size = estimate_size(
+                info,
+                media_type,
+                parsed["quality"] or "best",
+                parsed.get("bitrate") or "320",
             )
             print(
                 f"  {dim('Defaults')}  {media_type.title()} · {fmt.upper()} · "
-                f"{chosen} · {pretty_path(outdir)}"
+                f"{chosen}{size_hint(size)} · {pretty_path(outdir)}"
             )
 
         if not find_ffmpeg():
@@ -1659,14 +1719,14 @@ def main(argv: list[str] | None = None) -> int:
             )
 
         if interactive:
-            quality_text = (
+            quality_label = (
                 QUALITY_NAMES.get(str(parsed["quality"]), f"{parsed['quality']}p")
                 if media_type == "video" and parsed["quality"] != "best"
                 else ("best available" if media_type == "video" else f"{parsed['bitrate']} kbps")
             )
             print()
             print(
-                f"  {dim('Ready')}  {fmt.upper()} · {quality_text} · {dim(pretty_path(outdir))}"
+                f"  {dim('Ready')}  {fmt.upper()} · {quality_label} · {dim(pretty_path(outdir))}"
             )
             print()
 

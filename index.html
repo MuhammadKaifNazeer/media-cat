@@ -10,7 +10,7 @@
   <meta property="og:description" content="Paste a link. Pick video or audio, a format, and a resolution. media cat saves the file and tells you where.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/styles.css?v=1.2.0">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -48,7 +48,7 @@
         <h1>Download <em>anything.</em><br><span class="nowrap">One command.</span></h1>
         <p class="lede">Paste a YouTube, TikTok, Instagram, X, or SoundCloud link. media cat asks what you want — video or audio, format, resolution — then saves the file and tells you exactly where it landed.</p>
 
-        <div class="install install-block" id="install">
+        <div class="install install-block" id="install" data-platform="unix">
           <div class="install-label">
             <span>Install</span>
             <div class="install-tabs" role="tablist" aria-label="Choose your platform">
@@ -83,7 +83,7 @@
             </button>
           </div>
           <div class="term-body" id="term-body">
-            <div class="tl cmdline"><span class="prompt">$</span> <span id="typed">mediacat https://youtu.be/aqz-KE-bpKQ</span><span class="caret" aria-hidden="true"></span></div>
+            <div class="tl cmdline"><span class="prompt">$</span> <span id="typed">mediacat "https://youtu.be/aqz-KE-bpKQ"</span><span class="caret" aria-hidden="true"></span></div>
 
             <div class="tl out" data-step data-delay="420">
               <span class="strong">Big Buck Bunny</span> <span class="faint">· Blender Foundation · 10:34</span>
@@ -111,7 +111,7 @@
 
         <div class="demo-note">
           <span class="demo-note-line" aria-hidden="true"></span>
-          <p>or answer nothing: <code>mediacat -d &lt;url&gt;</code></p>
+          <p>or answer nothing: <code>mediacat -d "&lt;url&gt;"</code></p>
         </div>
       </div>
     </section>
@@ -145,7 +145,7 @@
             </div>
           </div>
           <div class="mini-term">
-            <div><span class="prompt">$</span> mediacat <span class="faint">youtu.be/aqz-KE-bpKQ</span></div>
+            <div><span class="prompt">$</span> mediacat <span class="faint">"youtu.be/aqz-KE-bpKQ"</span></div>
             <div><span class="q">?</span> Default or Customize? <span class="a">Default</span></div>
             <div><span class="faint">video · mp4 · best available</span></div>
             <div><span class="ok">✔</span> saved to <span class="path">~/Downloads</span> <span class="faint">12.4s</span></div>
@@ -161,7 +161,7 @@
             </div>
           </div>
           <div class="mini-term">
-            <div><span class="prompt">$</span> mediacat -d <span class="faint">&lt;url&gt;</span></div>
+            <div><span class="prompt">$</span> mediacat -d <span class="faint">"&lt;url&gt;"</span></div>
             <div><span class="down">↓</span> 100% <span class="blocks">████████████</span> <span class="faint">74.2 MB</span></div>
             <div><span class="ok">✔</span> saved to <span class="path">~/Downloads</span> <span class="faint">12.4s</span></div>
             <div class="blank-line" aria-hidden="true">&nbsp;</div>
@@ -207,7 +207,7 @@
             <svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l0-8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
           </span>
           <h3>Zero-question mode</h3>
-          <p><code>mediacat -d &lt;url&gt;</code> picks smart defaults, while <code>mediacat video mp4 1080p &lt;url&gt;</code> takes exact choices. Either way, zero prompts.</p>
+          <p><code>mediacat -d "&lt;url&gt;"</code> picks smart defaults, while <code>mediacat video mp4 1080p "&lt;url&gt;"</code> takes exact choices. Either way, zero prompts.</p>
         </article>
 
         <article class="feature reveal">
@@ -239,31 +239,31 @@
 
         <div class="cheat reveal">
           <div class="cheat-row">
-            <code><span class="prompt">$</span> mediacat &lt;url&gt;</code>
+            <code><span class="prompt">$</span> mediacat "&lt;url&gt;"</code>
             <span>Default or Customize</span>
           </div>
           <div class="cheat-row">
-            <code><span class="prompt">$</span> mediacat -d &lt;url&gt;</code>
+            <code><span class="prompt">$</span> mediacat -d "&lt;url&gt;"</code>
             <span>zero questions · smart defaults</span>
           </div>
           <div class="cheat-row">
-            <code><span class="prompt">$</span> mediacat video mp4 1080p &lt;url&gt;</code>
+            <code><span class="prompt">$</span> mediacat video mp4 1080p "&lt;url&gt;"</code>
             <span>exact choices, no prompts</span>
           </div>
           <div class="cheat-row">
-            <code><span class="prompt">$</span> mediacat audio mp3 320k &lt;url&gt;</code>
+            <code><span class="prompt">$</span> mediacat audio mp3 320k "&lt;url&gt;"</code>
             <span>audio only, best bitrate</span>
           </div>
           <div class="cheat-row">
-            <code><span class="prompt">$</span> mediacat -o ~/Videos &lt;url&gt;</code>
+            <code><span class="prompt">$</span> mediacat -o ~/Videos "&lt;url&gt;"</code>
             <span>pick the folder</span>
           </div>
           <div class="cheat-row">
-            <code><span class="prompt">$</span> mediacat --list-formats &lt;url&gt;</code>
+            <code><span class="prompt">$</span> mediacat --list-formats "&lt;url&gt;"</code>
             <span>see what the source offers</span>
           </div>
           <div class="cheat-row">
-            <code><span class="prompt">$</span> mediacat --json &lt;url&gt;</code>
+            <code><span class="prompt">$</span> mediacat --json "&lt;url&gt;"</code>
             <span>machine-readable output</span>
           </div>
           <div class="cheat-row">
@@ -289,7 +289,7 @@
         <div class="faq reveal">
           <details open>
             <summary>What sites does it support?</summary>
-            <div class="faq-a">If yt-dlp can read it, media cat can download it — that's 1,000+ sites, including YouTube, TikTok, Instagram, X, Reddit, Vimeo, SoundCloud, Twitch, Facebook and Dailymotion. Try <code>mediacat --list-formats &lt;url&gt;</code> to see what a link offers.</div>
+            <div class="faq-a">If yt-dlp can read it, media cat can download it — that's 1,000+ sites, including YouTube, TikTok, Instagram, X, Reddit, Vimeo, SoundCloud, Twitch, Facebook and Dailymotion. Try <code>mediacat --list-formats "&lt;url&gt;"</code> to see what a link offers.</div>
           </details>
           <details>
             <summary>Do I need ffmpeg?</summary>
@@ -326,7 +326,7 @@
           <h2>Install it once.<br><span class="muted">Use it forever.</span></h2>
           <p class="section-sub">No account. No background service. Just a command that gets the file.</p>
         </div>
-        <div class="cta-install install-block">
+        <div class="cta-install install-block" data-platform="unix">
           <div class="install-tabs cta-tabs" role="tablist" aria-label="Choose your platform">
             <button class="install-tab is-active" type="button" role="tab" aria-selected="true" data-os="unix">macOS / Linux</button>
             <button class="install-tab" type="button" role="tab" aria-selected="false" data-os="windows">Windows</button>
@@ -338,7 +338,7 @@
               <span>Copy</span>
             </button>
           </div>
-          <p class="install-foot" data-unix="Then run mediacat &lt;url&gt; and answer three questions." data-windows="Then run mediacat &quot;&lt;url&gt;&quot; in PowerShell.">Then run <code>mediacat &lt;url&gt;</code> and answer three questions.</p>
+          <p class="install-foot">Then run <code>mediacat "&lt;url&gt;"</code> <span data-platform-only="unix">and answer three questions.</span><span data-platform-only="windows">in PowerShell.</span></p>
         </div>
       </div>
     </section>
@@ -375,6 +375,6 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/app.js" defer></script>
+  <script src="assets/app.js?v=1.2.0" defer></script>
 </body>
 </html>

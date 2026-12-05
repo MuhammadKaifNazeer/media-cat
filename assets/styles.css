@@ -377,6 +377,8 @@ h1, h2, h3, p { margin: 0; }
   font-size: 11.5px;
   color: var(--dim);
 }
+.install-block[data-platform="unix"] [data-platform-only="windows"],
+.install-block[data-platform="windows"] [data-platform-only="unix"] { display: none; }
 
 .hero-actions {
   display: flex;

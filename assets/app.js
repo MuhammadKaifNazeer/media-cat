@@ -68,10 +68,20 @@
 
   /* ---------------------------------------------------------- platform ---- */
 
-  const prefersWindows =
-    /Windows/i.test(navigator.userAgent) ||
-    /^Win/i.test(navigator.platform || "") ||
-    /windows/i.test((navigator.userAgentData && navigator.userAgentData.platform) || "");
+  function detectPlatform() {
+    const forced = (new URLSearchParams(window.location.search).get("os") || "").toLowerCase();
+    if (["windows", "win", "win32", "win64"].includes(forced)) return "windows";
+    if (["unix", "mac", "macos", "linux", "posix"].includes(forced)) return "unix";
+
+    const dataPlatform =
+      (navigator.userAgentData && navigator.userAgentData.platform) || "";
+    const probe = [dataPlatform, navigator.platform, navigator.userAgent]
+      .filter(Boolean)
+      .join(" ");
+    return /windows|win32|win64|winnt/i.test(probe) ? "windows" : "unix";
+  }
+
+  const preferredOS = detectPlatform();
 
   document.querySelectorAll(".install-block").forEach((block) => {
     const tabs = [...block.querySelectorAll(".install-tab")];
@@ -84,16 +94,19 @@
         tab.classList.toggle("is-active", active);
         tab.setAttribute("aria-selected", active ? "true" : "false");
       });
-      block.querySelectorAll("[data-unix]").forEach((node) => {
-        node.textContent = os === "windows" ? node.dataset.windows : node.dataset.unix;
-      });
+      block
+        .querySelectorAll("[data-unix], [data-windows]")
+        .forEach((node) => {
+          const text = os === "windows" ? node.dataset.windows : node.dataset.unix;
+          if (text !== undefined) node.textContent = text;
+        });
     };
 
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => select(tab.dataset.os));
     });
 
-    select(prefersWindows ? "windows" : "unix");
+    select(preferredOS);
   });
 
   /* --------------------------------------------------------------- nav ---- */
