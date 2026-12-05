@@ -10,12 +10,11 @@ media cat asks what you want, downloads it, and tells you exactly where the file
 was saved.
 
 ```
-$ mediacat https://youtu.be/aqz-KE-bpKQ
+$ mediacat "https://youtu.be/aqz-KE-bpKQ"
   Big Buck Bunny · Blender Foundation · 10:34
 
-? What do you want to download?  Video
-? Which video format?            MP4
-? Which resolution?              1080p · Full HD
+? How do you want to download?  Default
+  Video · MP4 · best available · ~74.2 MB · ~/Downloads
 
   ↓ 100.0%  ████████████████████████  74.2 MB  6.1 MB/s
   ✔ Downloaded in 12.4s
@@ -25,71 +24,61 @@ $ mediacat https://youtu.be/aqz-KE-bpKQ
 Or skip every question:
 
 ```bash
-mediacat video mp4 1080p https://youtu.be/aqz-KE-bpKQ
-mediacat audio mp3 320k https://soundcloud.com/...
+mediacat video mp4 1080p "https://youtu.be/aqz-KE-bpKQ"
+mediacat audio mp3 320k "https://soundcloud.com/..."
 ```
 
 ---
 
 ## Install
 
-### macOS & Linux
+```bash
+npm install -g mediacat
+```
+
+That's it. media cat works on **macOS, Linux and Windows** — natively, with no
+Python, Homebrew, Chocolatey, WSL, curl or PowerShell installer.
+
+What the package handles for you:
+
+- **Node 18+** is the only requirement.
+- **ffmpeg** is bundled and installed by npm.
+- **yt-dlp** is downloaded once on the first run (about 40 MB) and kept in a
+  small cache outside the package.
+- `mediacat` is added to your PATH by npm.
+
+Check it:
 
 ```bash
-curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash
+mediacat --version
+mediacat --doctor
 ```
 
-### Windows (native, no WSL)
-
-In PowerShell:
-
-```powershell
-irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/install.ps1 | iex
-```
-
-The Windows script is fetched from `raw.githubusercontent.com` so PowerShell
-receives it as text. The same file is also published at
-`/install.ps1` on the site for manual download and local runs.
-
-The installer is self-contained:
-
-- checks Python 3.9+ (install it first with `winget install Python.Python.3.12`
-  on Windows)
-- creates a private virtualenv in `~/.local/share/mediacat/`
-  (`%LOCALAPPDATA%\mediacat\` on Windows)
-- installs `yt-dlp` into it
-- installs the `mediacat` command to `~/.local/bin`
-  (`%LOCALAPPDATA%\mediacat\bin\mediacat.cmd` on Windows)
-- adds that folder to your `PATH` if needed
-- fetches a static `ffmpeg` on Linux x86_64 and Windows if it's missing
-
-Open a new terminal afterwards (or `source ~/.bashrc`), then run `mediacat`.
-On Windows, open a new PowerShell window if `mediacat` is not found yet.
-
-### Install from a clone
+Update the bundled downloader whenever a site changes:
 
 ```bash
-git clone https://github.com/MuhammadKaifNazeer/media-cat
-cd media-cat
-./install.sh
+mediacat --update
 ```
 
-On Windows, run `.\install.ps1` from the cloned folder instead. If PowerShell
-blocks local scripts, use `powershell -ExecutionPolicy Bypass -File .\install.ps1`.
-The installer picks up the local `src/mediacat.py` automatically. Use `./install.sh
---no-ffmpeg` or `.\install.ps1 -NoFFmpeg` to skip the ffmpeg check.
+To remove it:
+
+```bash
+npm uninstall -g mediacat
+```
+
+Downloads are never touched. You can also delete the small yt-dlp cache:
+`~/.cache/mediacat` on Linux, `~/Library/Caches/mediacat` on macOS, or
+`%LOCALAPPDATA%\mediacat` on Windows.
 
 ### Requirements
 
 | Tool | Why |
 | --- | --- |
-| Python 3.9+ | runs the CLI |
-| yt-dlp | extracts and downloads media (bundled by the installer) |
-| ffmpeg | merges video+audio, converts audio formats (bundled on Linux x86_64 and Windows) |
+| Node.js 18.17+ | runs the CLI |
+| ffmpeg | bundled by the npm package; merges video+audio and converts audio |
+| yt-dlp | downloaded automatically on the first run; extracts and downloads media |
 
-macOS: `brew install ffmpeg` if the installer can't find one.
-Windows: the installer downloads a static build; `winget install Gyan.FFmpeg`
-also works.
+No Python is required. The standalone yt-dlp builds are used on every platform.
 
 ---
 
@@ -98,7 +87,7 @@ also works.
 ### Interactive
 
 ```bash
-mediacat <url>
+mediacat "<url>"
 ```
 
 1. media cat reads the link and shows the title, channel, and duration.
@@ -108,13 +97,13 @@ mediacat <url>
 4. **Customize** then asks for type, format, resolution/bitrate, and folder.
 5. Watch the progress bar. The final path is printed when it's done.
 
-Use `↑`/`↓` (or `j`/`k`, or the number keys) and `Enter`. `q` or `Ctrl+C`
-cancels.
+The Default row shows the estimated size before you choose it. Use `↑`/`↓`
+(or `j`/`k`, or the number keys) and `Enter`. `q` or `Ctrl+C` cancels.
 
 ### Defaults, no questions
 
 ```bash
-mediacat -d <url>
+mediacat -d "<url>"
 ```
 
 `-d`/`--defaults` skips the menu entirely: MP4 + best resolution for video,
@@ -122,7 +111,7 @@ MP3 + 320 kbps for audio-only links, saved to `~/Downloads`. Explicit arguments
 still win:
 
 ```bash
-mediacat -d video mp4 720p -o ~/Videos <url>
+mediacat -d video mp4 720p -o ~/Videos "<url>"
 ```
 
 ### One-liner
@@ -130,17 +119,19 @@ mediacat -d video mp4 720p -o ~/Videos <url>
 Anything you put in the command skips the matching question:
 
 ```bash
-mediacat video mp4 1080p <url>      # nothing is asked
-mediacat audio mp3 320k <url>       # audio, 320 kbps
-mediacat 720p <url>                 # only resolution fixed
-mediacat video <url>                # type fixed, format + resolution asked
+mediacat video mp4 1080p "<url>"      # nothing is asked
+mediacat audio mp3 320k "<url>"       # audio, 320 kbps
+mediacat 720p "<url>"                 # only resolution fixed
+mediacat video "<url>"                # type fixed, format + resolution asked
 ```
+
+Quotes around the URL prevent a shell from splitting links that contain `&`.
 
 Positional arguments are order-independent:
 
 ```bash
-mediacat <url> 1080p mp4 video
-mediacat mp4 video 1080p <url>
+mediacat "<url>" 1080p mp4 video
+mediacat mp4 video 1080p "<url>"
 ```
 
 ### Flags
@@ -160,8 +151,8 @@ mediacat mp4 video 1080p <url>
     --json                  machine-readable output, never prompts
 -y, --yes                   use defaults instead of asking
     --dry-run               print the yt-dlp command, download nothing
-    --doctor                check python, yt-dlp, ffmpeg, save folder
-    --update                update yt-dlp
+    --doctor                check node, yt-dlp, ffmpeg, save folder
+    --update                download the latest yt-dlp
     --no-color              disable colors
 -v, --verbose               show yt-dlp output when something fails
     --version
@@ -174,13 +165,13 @@ mediacat mp4 video 1080p <url>
 | `MEDIACAT_DIR` | default save folder |
 | `MEDIACAT_YTDLP` | path to a specific yt-dlp binary |
 | `MEDIACAT_FFMPEG` | path to a specific ffmpeg binary |
-| `MEDIACAT_HOME` | install location (default `~/.local/share/mediacat`, `%LOCALAPPDATA%\mediacat` on Windows) |
+| `MEDIACAT_HOME` | yt-dlp cache location |
 | `NO_COLOR` | disable colors |
 
 ### Scripting
 
 ```bash
-mediacat --json video mp4 720p <url>
+mediacat --json video mp4 720p "<url>"
 ```
 
 ```json
@@ -206,71 +197,99 @@ download/probe failure, `130` cancelled.
 
 ---
 
-## Project layout
-
-```
-media-cat/
-├── src/mediacat.py        # the CLI (single file, standard library only)
-├── tests/                 # unit tests (no network, no yt-dlp)
-├── scripts/
-│   ├── serve.sh           # preview the landing page
-│   ├── uninstall.sh       # remove the app and PATH entry (macOS/Linux)
-│   └── uninstall.ps1      # remove the app and PATH entry (Windows)
-├── index.html             # landing page served by GitHub Pages
-├── assets/                # page CSS, JS, favicon, preview image
-├── install.sh             # public installer, served at /install.sh
-├── install.ps1            # Windows installer (also served at /install.ps1)
-├── README.md
-└── LICENSE
-```
-
-`install.sh` stays at the repository root so the published one-liner keeps a
-stable `/install.sh` URL.
-
----
-
 ## How it works
 
-`src/mediacat.py` is a single-file Python program with no dependencies beyond
-the standard library. It shells out to `yt-dlp` for extraction/downloading and
-to `ffmpeg` for merging and conversion.
+`src/mediacat.js` is a dependency-light Node CLI. It shells out to a standalone
+`yt-dlp` binary and to the static `ffmpeg` bundled by the npm package.
 
 - Reads metadata with `yt-dlp --dump-single-json` (once per link).
 - Shows only the resolutions the source actually offers, with size estimates.
 - Builds a format selector that prefers MP4/H.264 + AAC for compatibility,
   caps the height, and falls back to any stream the site has.
-- Parses yt-dlp's progress template into a live bar.
-- Uses `--print after_move:filepath` to report the exact saved path (with a
-  newest-file fallback).
+- Parses yt-dlp's progress template into a live bar, with a spinner before the
+  first byte arrives.
+- Uses `--print after_move:filepath` to report the exact saved path.
 - Cancels the child process cleanly on `Ctrl+C`.
+- Downloads yt-dlp's platform build on first use, so no Python runtime is
+  needed. `ffmpeg-static` supplies the video/audio toolchain on install.
 
-The installer creates a private venv so media cat never fights with system
-Python packages. `~/.local/bin/mediacat` is a three-line shell wrapper around
-that venv.
+---
+
+## Project layout
+
+```
+media-cat/
+├── package.json           # npm package + bin entry
+├── src/mediacat.js        # the Node CLI
+├── test/                  # unit tests (node:test, no network)
+├── assets/                # page CSS, JS, favicon, preview image
+├── index.html             # landing page served by GitHub Pages
+├── scripts/serve.sh       # preview the landing page
+├── src/mediacat.py        # legacy Python CLI (v1)
+├── install.sh             # legacy macOS/Linux installer
+├── install.ps1            # legacy Windows installer
+├── README.md
+└── LICENSE
+```
+
+The old Python CLI and shell installers remain in the repository so existing
+users keep working, but npm is the supported installation path.
+
+---
+
+## Development
+
+```bash
+git clone https://github.com/MuhammadKaifNazeer/media-cat
+cd media-cat
+npm install
+npm test
+node src/mediacat.js --version
+```
+
+Run the local CLI exactly like the installed one:
+
+```bash
+npm link
+mediacat --version
+```
+
+Build the package tarball without publishing:
+
+```bash
+npm pack --dry-run
+```
+
+### Releasing to npm
+
+```bash
+npm login
+npm publish
+```
+
+The package is named `mediacat` and is published publicly. Bump `version` in
+`package.json` first. CI runs the tests on Linux, macOS and Windows before a
+release.
 
 ---
 
 ## The website
 
 `index.html` and `assets/` are a dependency-free static landing page. It
-contains the install command, an animated terminal demo, the command cheat
+contains the npm install command, an animated terminal demo, the command cheat
 sheet, and the FAQ.
 
 ```bash
 ./scripts/serve.sh          # http://127.0.0.1:8080
 ```
 
-Test the real install flow from the local server:
+The page is live at <https://muhammadkaifnazeer.github.io/media-cat/>, served
+from the `main` branch by GitHub Pages.
 
-```bash
-curl -fsSL http://127.0.0.1:8080/install.sh | bash
-```
+### Legacy installers
 
-### Hosting
-
-The page and installer are live at
-<https://muhammadkaifnazeer.github.io/media-cat/>, served from the `main`
-branch by GitHub Pages. The install commands are:
+Before v2, media cat installed with curl/PowerShell and needed Python. Those
+scripts still work for existing users:
 
 ```bash
 curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash
@@ -280,46 +299,26 @@ curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash
 irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/install.ps1 | iex
 ```
 
-When the installer is piped, it downloads `mediacat.py` from
-`https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main`
-(override with `MEDIACAT_RAW_BASE`).
-
-To use a custom domain, point it at the Pages site and replace the install URL
-in `index.html` (two places), `README.md`, `src/mediacat.py`, and `install.sh`.
-
-If the site is only local, use the local server command above — it works the
-same way.
-
----
-
-## Uninstall
-
-macOS / Linux:
-
-```bash
-./scripts/uninstall.sh
-```
-
-Windows (PowerShell):
-
-```powershell
-irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/scripts/uninstall.ps1 | iex
-```
-
-This removes `~/.local/share/mediacat`, the `~/.local/bin/mediacat` wrapper, and
-the `media cat` PATH block from your shell rc file (or
-`%LOCALAPPDATA%\mediacat` and its PATH entry on Windows). Downloads are never
-touched.
+They are no longer the recommended path. New installs should use npm.
 
 ---
 
 ## Troubleshooting
 
-**"yt-dlp is not installed"** — run the installer, or
-`python3 -m pip install --user yt-dlp`.
+**`npm install -g mediacat` fails while downloading ffmpeg** — the npm package
+uses `ffmpeg-static`, which downloads the platform build during install. Check
+your connection or proxy, then retry. You can also set `MEDIACAT_FFMPEG` to an
+existing ffmpeg binary after installing.
 
-**"ffmpeg is required"** — Linux: `sudo apt install ffmpeg`; macOS:
-`brew install ffmpeg`; Windows: `winget install Gyan.FFmpeg`.
+**The first run seems slow** — that's the one-time yt-dlp download (about 40 MB).
+Later runs start immediately. `mediacat --doctor` shows whether it is cached.
+
+**A site stopped working** — run `mediacat --update`; yt-dlp ships fixes
+constantly.
+
+**YouTube asks for verification** — YouTube occasionally blocks datacenter or
+fresh IPs. Retry, update yt-dlp (`mediacat --update`), or pass
+`--cookies ~/cookies.txt` exported from a logged-in browser.
 
 **The command stops with `[1]+ Stopped`, or says it is running in the
 background** — the shell split your link at an unquoted `&` (common with
@@ -331,17 +330,14 @@ mediacat audio mp3 192k "https://youtube.com/watch?v=…&list=…"
 
 If an old job is still stopped, clear it with `kill %1`.
 
-**YouTube asks for verification** — YouTube occasionally blocks datacenter or
-fresh IPs. Retry, update yt-dlp (`mediacat --update`), or pass
-`--cookies ~/cookies.txt` exported from a logged-in browser.
-
-**A site stopped working** — run `mediacat --update`; yt-dlp ships fixes
-constantly.
-
 **Want to see the command** — `mediacat --dry-run …` prints the exact yt-dlp
 invocation.
 
 **Colors look wrong** — `--no-color`, or set `NO_COLOR=1`.
+
+**`mediacat: command not found` after a global install** — npm's global bin
+folder is not on your PATH. Run `npm bin -g` (or `npm prefix -g`) and add that
+folder, then open a new terminal.
 
 ---
 

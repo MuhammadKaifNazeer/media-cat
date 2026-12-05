@@ -1,6 +1,9 @@
 .venv/
 __pycache__/
 *.py[cod]
+node_modules/
+npm-debug.log*
+*.tgz
 .DS_Store
 downloads/
 *.part

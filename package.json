@@ -1,0 +1,49 @@
+{
+  "name": "mediacat",
+  "version": "2.0.0",
+  "description": "Download video or audio from almost any link. One command, any format.",
+  "keywords": [
+    "download",
+    "downloader",
+    "video",
+    "audio",
+    "youtube",
+    "tiktok",
+    "instagram",
+    "soundcloud",
+    "yt-dlp",
+    "ffmpeg",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Muhammad Kaif Nazeer",
+  "homepage": "https://muhammadkaifnazeer.github.io/media-cat/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MuhammadKaifNazeer/media-cat.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MuhammadKaifNazeer/media-cat/issues"
+  },
+  "bin": {
+    "mediacat": "src/mediacat.js"
+  },
+  "files": [
+    "src/mediacat.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "test": "node --test",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

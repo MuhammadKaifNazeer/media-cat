@@ -1,0 +1,96 @@
+name: npm
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: 18
+          - os: ubuntu-latest
+            node: 22
+          - os: macos-latest
+            node: 22
+          - os: windows-latest
+            node: 22
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Version and help
+        run: |
+          node src/mediacat.js --version
+          node src/mediacat.js --help
+
+  smoke:
+    name: First run and global install
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: First run downloads yt-dlp and reads a link
+        env:
+          MEDIACAT_HOME: ${{ runner.temp }}/mediacat-cache
+        run: |
+          node src/mediacat.js -d --dry-run --dir "$RUNNER_TEMP" \
+            "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+          test -x "$MEDIACAT_HOME/yt-dlp"
+
+      - name: Install the packed tarball globally
+        run: |
+          tarball="$(npm pack --silent)"
+          npm install -g "./$tarball"
+          mediacat --version
+          mediacat --help > /dev/null
+
+  publish:
+    name: Publish to npm
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
