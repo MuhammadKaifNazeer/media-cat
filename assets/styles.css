@@ -952,6 +952,19 @@ h1, h2, h3, p { margin: 0; }
   line-height: 1.72;
   color: var(--dim);
 }
+.footer-credit { display: flex; align-items: baseline; gap: 4px; }
+.footer-credit a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 179, 71, 0.35);
+  text-underline-offset: 3px;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+.footer-credit a:hover {
+  color: var(--amber);
+  text-decoration-color: var(--amber);
+}
+.footer-credit .heart { font-size: 11px; }
 .footer-links { display: flex; flex-direction: column; gap: 11px; }
 .footer-links a { font-size: 12.5px; color: var(--muted); width: fit-content; }
 .footer-links a:hover { color: var(--amber); }
