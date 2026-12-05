@@ -378,10 +378,7 @@ function runCapture(command, args, timeout = 90000) {
     let stdout = '';
     let stderr = '';
     let settled = false;
-    const child = spawn(command, args, {
-      windowsHide: true,
-      env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
-    });
+    const child = spawn(command, args, { windowsHide: true });
 
     const timer = setTimeout(() => {
       if (settled) return;
@@ -950,7 +947,7 @@ function newestMediaFile(outdir, since) {
 
 async function runDownload(url, mediaType, format, quality, bitrate, outdir, opts = {}) {
   const ytdlp = await requireYtdlp();
-  const ffmpeg = findFfmpeg();
+  const ffmpeg = opts.ffmpeg || findFfmpeg();
   const args = downloadArgs(ytdlp, ffmpeg, url, mediaType, format, quality, bitrate, outdir, opts);
 
   if (opts.dryRun) {
@@ -966,10 +963,7 @@ async function runDownload(url, mediaType, format, quality, bitrate, outdir, opt
   let interrupted = false;
   let sawOutput = false;
 
-  const child = spawn(ytdlp, args, {
-    windowsHide: true,
-    env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
-  });
+  const child = spawn(ytdlp, args, { windowsHide: true });
 
   const stderrReader = readline.createInterface({ input: child.stderr, crlfDelay: Infinity });
   stderrReader.on('line', (line) => {
@@ -1619,6 +1613,212 @@ function openFolder(target) {
 
 /* -------------------------------------------------------------------- main -- */
 
+function applyOptionOverrides(parsed, opts) {
+  if (opts.type) {
+    const mediaType = TYPE_WORDS[String(opts.type).toLowerCase()];
+    if (!mediaType) {
+      throw new UsageError(`Unknown type '${opts.type}'. Use video or audio.`);
+    }
+    parsed.type = mediaType;
+  }
+  if (opts.format) {
+    const format = parseFormat(opts.format);
+    if (!format) {
+      throw new UsageError(
+        `Unknown format '${opts.format}'. Try mp4, webm, mkv, mp3, m4a, opus, ogg, wav, flac, aac.`
+      );
+    }
+    parsed.format = format;
+  }
+  if (opts.quality) {
+    const quality = parseQuality(opts.quality);
+    if (!quality) {
+      throw new UsageError(`Unknown quality '${opts.quality}'. Try 1080p, 720p, 4k, or best.`);
+    }
+    parsed.quality = quality;
+  }
+  if (opts.outdir) parsed.outdir = opts.outdir;
+  validate(parsed);
+}
+
+function shouldPrompt(opts, parsed) {
+  return (
+    !opts.json &&
+    !opts.yes &&
+    !opts.defaults &&
+    Boolean(process.stdin.isTTY) &&
+    (needsAnswers(parsed) || parsed.urls.length === 0)
+  );
+}
+
+async function promptForUrl(parsed) {
+  const answer = (await askLine(`  ${bold('Paste a link')}  `)).trim();
+  if (!answer) throw new UsageError('No link given.');
+  const normalized = normalizeUrl(answer);
+  if (!normalized) throw new UsageError(`'${answer}' doesn't look like a link.`);
+  parsed.urls.push(normalized);
+}
+
+async function readInfo(url, opts) {
+  const spinner = new Spinner('Reading the link…').start();
+  try {
+    return await probe(url, { playlist: opts.playlist, cookies: opts.cookies });
+  } finally {
+    spinner.stop();
+  }
+}
+
+function resolveDownloadSettings(parsed, info) {
+  const mediaType = inferType(parsed) || sourceType(info);
+  const format = parsed.format || (mediaType === 'audio' ? 'mp3' : 'mp4');
+  const quality = mediaType === 'video' ? parsed.quality || 'best' : null;
+  const bitrate =
+    mediaType === 'audio'
+      ? parsed.bitrate || (LOSSLESS_FORMATS.has(format) ? '0' : '320')
+      : null;
+  return { mediaType, format, quality, bitrate };
+}
+
+function ensureWritableDirectory(outdir) {
+  try {
+    fs.mkdirSync(outdir, { recursive: true });
+    fs.accessSync(outdir, fs.constants.W_OK);
+  } catch (error) {
+    throw new MediaCatError(
+      `Can't write to ${outdir}. Pick another folder with --dir.`,
+      error.message,
+      1
+    );
+  }
+}
+
+function requireFfmpegOrThrow() {
+  const ffmpeg = findFfmpeg();
+  if (!ffmpeg) {
+    throw new MediaCatError(
+      'ffmpeg is required to merge video+audio and convert audio.',
+      'Reinstall the npm package (npm i -g mediacat) to restore the bundled ffmpeg.',
+      1
+    );
+  }
+  return ffmpeg;
+}
+
+function printDefaults(settings, info, outdir) {
+  const { mediaType, format, quality, bitrate } = settings;
+  const chosen = qualityText(mediaType, quality || 'best', bitrate || '320');
+  const size = estimateSize(info, mediaType, quality || 'best', bitrate || '320');
+  process.stdout.write(
+    `  ${dim('Defaults')}  ${mediaType[0].toUpperCase()}${mediaType.slice(1)} · ${format.toUpperCase()} · ` +
+      `${chosen}${sizeHint(size)} · ${prettyPath(outdir)}\n`
+  );
+}
+
+function printReady(settings, outdir) {
+  const { mediaType, format, quality, bitrate } = settings;
+  const qualityLabel =
+    mediaType === 'video'
+      ? quality === 'best'
+        ? 'best available'
+        : QUALITY_NAMES[quality] || `${quality}p`
+      : `${bitrate} kbps`;
+  process.stdout.write('\n');
+  process.stdout.write(
+    `  ${dim('Ready')}  ${format.toUpperCase()} · ${qualityLabel} · ${dim(prettyPath(outdir))}\n\n`
+  );
+}
+
+async function downloadAll(parsed, opts, infos, settings, outdir, ffmpeg) {
+  const { mediaType, format, quality, bitrate } = settings;
+  const results = [];
+  const failures = [];
+
+  for (let index = 0; index < parsed.urls.length; index += 1) {
+    const url = parsed.urls[index];
+    if (parsed.urls.length > 1) {
+      process.stdout.write(`\n  ${dim(`[${index + 1}/${parsed.urls.length}]`)} ${url}\n`);
+    }
+
+    if (!infos.has(url)) {
+      try {
+        infos.set(url, await readInfo(url, opts));
+      } catch (error) {
+        failures.push(`${url}: ${error.message}`);
+        process.stderr.write(`  ${red('✖')} ${error.message}\n`);
+        continue;
+      }
+    }
+
+    try {
+      const result = await runDownload(
+        url,
+        mediaType,
+        format,
+        quality || 'best',
+        bitrate || '320',
+        outdir,
+        {
+          name: opts.name,
+          cookies: opts.cookies,
+          playlist: opts.playlist,
+          metadata: opts.metadata,
+          dryRun: opts.dryRun,
+          json: opts.json,
+          verbose: opts.verbose,
+          ffmpeg,
+        }
+      );
+      results.push(result);
+      if (!opts.json && !opts.dryRun) printSuccess(result);
+    } catch (error) {
+      if (error instanceof CancelledError) throw error;
+      failures.push(`${url}: ${error.message}`);
+      process.stderr.write(`\n  ${red('✖')} ${error.message}\n`);
+    }
+  }
+
+  return { results, failures };
+}
+
+function writeJsonReport(results, failures) {
+  const payload = {
+    ok: failures.length === 0,
+    downloads: results.map((result) => {
+      const copy = { ...result };
+      delete copy.paths;
+      return copy;
+    }),
+  };
+  if (failures.length) payload.errors = failures;
+  process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+}
+
+function reportFatal(error, opts) {
+  if (error instanceof CancelledError) {
+    clearLine();
+    process.stdout.write(`\n  ${dim('Cancelled.')}\n`);
+    return 130;
+  }
+
+  const message = error.message || String(error);
+  if (opts.json) {
+    process.stdout.write(`${JSON.stringify({ ok: false, error: message, downloads: [] }, null, 2)}\n`);
+    return error.exitCode || (error instanceof UsageError ? 2 : 3);
+  }
+
+  clearLine();
+  const lines = message.split('\n');
+  process.stderr.write(`  ${red('✖')} ${bold(lines[0])}\n`);
+  for (const line of lines.slice(1)) process.stderr.write(`    ${dim(line)}\n`);
+  if (error.hint) {
+    for (const line of String(error.hint).split('\n')) process.stderr.write(`    ${dim(line)}\n`);
+  }
+  if (opts.verbose && error.stack && !(error instanceof MediaCatError)) {
+    process.stderr.write(`${dim(error.stack)}\n`);
+  }
+  return error.exitCode || (error instanceof UsageError ? 2 : 3);
+}
+
 async function main(argv = process.argv.slice(2)) {
   let opts;
   try {
@@ -1654,69 +1854,31 @@ async function main(argv = process.argv.slice(2)) {
 
   try {
     const parsed = parseTokens(opts.tokens);
+    applyOptionOverrides(parsed, opts);
 
-    if (opts.type) parsed.type = opts.type;
-    if (opts.format) {
-      const format = parseFormat(opts.format);
-      if (!format) {
-        throw new UsageError(`Unknown format '${opts.format}'. Try mp4, webm, mkv, mp3, m4a, opus, wav, flac.`);
-      }
-      parsed.format = format;
-    }
-    if (opts.quality) {
-      const quality = parseQuality(opts.quality);
-      if (!quality) {
-        throw new UsageError(`Unknown quality '${opts.quality}'. Try 1080p, 720p, 4k, or best.`);
-      }
-      parsed.quality = quality;
-    }
-    if (opts.outdir) parsed.outdir = opts.outdir;
-    validate(parsed);
-
-    const interactive =
-      !opts.json &&
-      !opts.yes &&
-      !opts.defaults &&
-      Boolean(process.stdin.isTTY) &&
-      (needsAnswers(parsed) || parsed.urls.length === 0);
-
-    if (interactive) {
-      process.stdout.write(amber(BANNER));
-    }
+    const interactive = shouldPrompt(opts, parsed);
+    if (interactive) process.stdout.write(amber(BANNER));
 
     if (!parsed.urls.length) {
       if (!interactive) {
         printHelp();
         throw new UsageError('No link given. Pass a URL, e.g. mediacat "https://youtu.be/…"');
       }
-      const answer = (await askLine(`  ${bold('Paste a link')}  `)).trim();
-      if (!answer) throw new UsageError('No link given.');
-      const normalized = normalizeUrl(answer);
-      if (!normalized) throw new UsageError(`'${answer}' doesn't look like a link.`);
-      parsed.urls.push(normalized);
+      await promptForUrl(parsed);
     }
 
     if (opts.listFormats && parsed.urls.length > 1) {
       throw new UsageError('--list-formats takes one link at a time.');
     }
 
-    // Fetch the standalone yt-dlp binary once, before the "reading" spinner,
-    // so the two spinners never overlap on the first run.
+    // Fetch yt-dlp once, before the "reading" spinner, so the two spinners
+    // never overlap on the first run.
     await requireYtdlp();
 
-    const infos = new Map();
     const first = parsed.urls[0];
-    const readSpinner = new Spinner('Reading the link…').start();
-    try {
-      infos.set(
-        first,
-        await probe(first, { playlist: opts.playlist, cookies: opts.cookies })
-      );
-    } finally {
-      readSpinner.stop();
-    }
+    const info = await readInfo(first, opts);
+    const infos = new Map([[first, info]]);
 
-    const info = infos.get(first);
     if (info.is_live) {
       throw new MediaCatError("Live streams aren't supported yet. Try again once the stream has ended.");
     }
@@ -1731,118 +1893,25 @@ async function main(argv = process.argv.slice(2)) {
       await resolveInteractive(parsed, info);
     }
 
-    let mediaType = inferType(parsed) || sourceType(info);
-    parsed.type = mediaType;
-    let format = parsed.format || (mediaType === 'audio' ? 'mp3' : 'mp4');
-    parsed.format = format;
+    const settings = resolveDownloadSettings(parsed, info);
+    parsed.type = settings.mediaType;
+    parsed.format = settings.format;
 
-    if (mediaType === 'video') {
-      parsed.quality = parsed.quality || 'best';
-      parsed.bitrate = null;
-    } else {
-      parsed.quality = null;
-      parsed.bitrate =
-        parsed.bitrate || (LOSSLESS_FORMATS.has(format) ? '0' : '320');
-    }
-
-    let outdir = path.resolve(expandHome(parsed.outdir || defaultOutdir()));
-    try {
-      fs.mkdirSync(outdir, { recursive: true });
-      fs.accessSync(outdir, fs.constants.W_OK);
-    } catch (error) {
-      throw new MediaCatError(`Can't write to ${outdir}. Pick another folder with --dir.`, error.message, 1);
-    }
+    const outdir = path.resolve(expandHome(parsed.outdir || defaultOutdir()));
+    ensureWritableDirectory(outdir);
 
     if (opts.defaults && !opts.json) {
       showInfo(info);
-      const chosen = qualityText(mediaType, parsed.quality || 'best', parsed.bitrate || '320');
-      const size = estimateSize(info, mediaType, parsed.quality || 'best', parsed.bitrate || '320');
-      process.stdout.write(
-        `  ${dim('Defaults')}  ${mediaType[0].toUpperCase()}${mediaType.slice(1)} · ${format.toUpperCase()} · ` +
-          `${chosen}${sizeHint(size)} · ${prettyPath(outdir)}\n`
-      );
+      printDefaults(settings, info, outdir);
     }
 
-    const ffmpeg = findFfmpeg();
-    if (!ffmpeg) {
-      throw new MediaCatError(
-        'ffmpeg is required to merge video+audio and convert audio.',
-        'Reinstall the npm package (npm install -g mediacat) to restore the bundled ffmpeg.',
-        1
-      );
-    }
+    const ffmpeg = requireFfmpegOrThrow();
+    if (interactive) printReady(settings, outdir);
 
-    if (interactive) {
-      const qualityLabel =
-        mediaType === 'video'
-          ? parsed.quality === 'best'
-            ? 'best available'
-            : QUALITY_NAMES[parsed.quality] || `${parsed.quality}p`
-          : `${parsed.bitrate} kbps`;
-      process.stdout.write('\n');
-      process.stdout.write(`  ${dim('Ready')}  ${format.toUpperCase()} · ${qualityLabel} · ${dim(prettyPath(outdir))}\n\n`);
-    }
-
-    const results = [];
-    const failures = [];
-
-    for (let index = 0; index < parsed.urls.length; index += 1) {
-      const url = parsed.urls[index];
-      if (parsed.urls.length > 1) {
-        process.stdout.write(`\n  ${dim(`[${index + 1}/${parsed.urls.length}]`)} ${url}\n`);
-      }
-
-      if (!infos.has(url)) {
-        const spinner = new Spinner('Reading the link…').start();
-        try {
-          infos.set(url, await probe(url, { playlist: opts.playlist, cookies: opts.cookies }));
-        } catch (error) {
-          failures.push(`${url}: ${error.message}`);
-          process.stderr.write(`  ${red('✖')} ${error.message}\n`);
-          spinner.stop();
-          continue;
-        }
-        spinner.stop();
-      }
-
-      try {
-        const result = await runDownload(
-          url,
-          mediaType,
-          format,
-          parsed.quality || 'best',
-          parsed.bitrate || '320',
-          outdir,
-          {
-            name: opts.name,
-            cookies: opts.cookies,
-            playlist: opts.playlist,
-            metadata: opts.metadata,
-            dryRun: opts.dryRun,
-            json: opts.json,
-            verbose: opts.verbose,
-          }
-        );
-        results.push(result);
-        if (!opts.json && !opts.dryRun) printSuccess(result);
-      } catch (error) {
-        if (error instanceof CancelledError) throw error;
-        failures.push(`${url}: ${error.message}`);
-        process.stderr.write(`\n  ${red('✖')} ${error.message}\n`);
-      }
-    }
+    const { results, failures } = await downloadAll(parsed, opts, infos, settings, outdir, ffmpeg);
 
     if (opts.json) {
-      const payload = {
-        ok: failures.length === 0,
-        downloads: results.map((result) => {
-          const copy = { ...result };
-          delete copy.paths;
-          return copy;
-        }),
-      };
-      if (failures.length) payload.errors = failures;
-      process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+      writeJsonReport(results, failures);
     } else if (results.length && !results[results.length - 1].dry_run && opts.open) {
       openFolder(results[results.length - 1].path);
     }
@@ -1855,28 +1924,7 @@ async function main(argv = process.argv.slice(2)) {
     }
     return 0;
   } catch (error) {
-    if (error instanceof CancelledError) {
-      clearLine();
-      process.stdout.write(`\n  ${dim('Cancelled.')}\n`);
-      return 130;
-    }
-
-    const message = error.message || String(error);
-    if (opts.json) {
-      process.stdout.write(`${JSON.stringify({ ok: false, error: message, downloads: [] }, null, 2)}\n`);
-    } else {
-      clearLine();
-      const lines = message.split('\n');
-      process.stderr.write(`  ${red('✖')} ${bold(lines[0])}\n`);
-      for (const line of lines.slice(1)) process.stderr.write(`    ${dim(line)}\n`);
-      if (error.hint) {
-        for (const line of String(error.hint).split('\n')) process.stderr.write(`    ${dim(line)}\n`);
-      }
-      if (opts.verbose && error.stack && !(error instanceof MediaCatError)) {
-        process.stderr.write(`${dim(error.stack)}\n`);
-      }
-    }
-    return error.exitCode || (error instanceof UsageError ? 2 : 3);
+    return reportFatal(error, opts);
   }
 }
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>media cat — download video or audio from almost any link</title>
-  <meta name="description" content="media cat is a free, open-source npm CLI that downloads video or audio from YouTube, TikTok, Instagram, X, SoundCloud and 1,000+ other sites. Node 18+, no Python.">
+  <meta name="description" content="media cat is a free, open-source npm CLI that downloads video or audio from YouTube, TikTok, Instagram, X, SoundCloud and 1,000+ other sites. Node 18+.">
   <meta name="theme-color" content="#0b0a0d">
   <link rel="canonical" href="https://muhammadkaifnazeer.github.io/media-cat/">
   <meta property="og:title" content="media cat — download anything. one command.">
@@ -66,7 +66,7 @@
               <span>Copy</span>
             </button>
           </div>
-          <p class="install-foot">Then run <code>mediacat "&lt;url&gt;"</code> and answer three questions.</p>
+          <p class="install-foot">Then run <code>mediacat "&lt;url&gt;"</code>.</p>
           <p class="install-alt">Prefer a local install? <code>npm i mediacat</code> in a project, then <code>npx mediacat "&lt;url&gt;"</code>.</p>
         </div>
 
@@ -230,7 +230,7 @@
             <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
           </span>
           <h3>Installs like npm</h3>
-          <p><code>npm i -g mediacat</code> is the whole setup. Node 18+ is the only requirement — ffmpeg ships with the package and yt-dlp is fetched once on the first run. No Python.</p>
+          <p><code>npm i -g mediacat</code> is the whole setup. Node 18+ is the only requirement — ffmpeg ships with the package and yt-dlp is fetched once on the first run.</p>
         </article>
       </div>
     </section>
@@ -295,8 +295,8 @@
             <div class="faq-a">With npm: <code>npm i -g mediacat</code>. Node 18+ is the only prerequisite. To keep it inside a project instead, run <code>npm i mediacat</code> and then <code>npx mediacat "&lt;url&gt;"</code>. Remove the global install with <code>npm uninstall -g mediacat</code>.</div>
           </details>
           <details>
-            <summary>Do I need Python or ffmpeg?</summary>
-            <div class="faq-a">No. The npm package bundles a static ffmpeg and downloads a standalone yt-dlp binary on the first run. Node 18+ is the only thing you install yourself. No Python, Homebrew, Chocolatey or WSL.</div>
+            <summary>Do I need ffmpeg?</summary>
+            <div class="faq-a">No. ffmpeg ships with the npm package, and yt-dlp is downloaded automatically on the first run. Node 18+ is the only prerequisite.</div>
           </details>
           <details>
             <summary>What sites does it support?</summary>
@@ -312,7 +312,7 @@
           </details>
           <details>
             <summary>Does it work on Windows?</summary>
-            <div class="faq-a">Yes — natively, no WSL. Install Node 18+ and run <code>npm i -g mediacat</code> in PowerShell. The same command works on macOS and Linux. media cat keeps yt-dlp in <code>%LOCALAPPDATA%\mediacat</code> and never needs Python.</div>
+            <div class="faq-a">Yes — natively, no WSL. Install Node 18+ and run <code>npm i -g mediacat</code> in PowerShell. The same command works on macOS and Linux. media cat keeps yt-dlp in <code>%LOCALAPPDATA%\mediacat</code>.</div>
           </details>
           <details>
             <summary>Why did my command stop or run in the background?</summary>

@@ -37,7 +37,7 @@ npm i -g mediacat
 ```
 
 That's it. media cat works on **macOS, Linux and Windows** — natively, with no
-Python, Homebrew, Chocolatey, WSL, or platform-specific installer.
+extra runtime or platform-specific installer.
 
 Prefer to keep it inside a project? Install it locally and run the binary from
 `node_modules/.bin`:
@@ -86,7 +86,7 @@ Downloads are never touched. You can also delete the small yt-dlp cache:
 | ffmpeg | bundled by the npm package; merges video+audio and converts audio |
 | yt-dlp | downloaded automatically on the first run; extracts and downloads media |
 
-No Python is required. The standalone yt-dlp builds are used on every platform.
+The standalone yt-dlp builds are used on every platform.
 
 ---
 
@@ -218,8 +218,9 @@ download/probe failure, `130` cancelled.
   first byte arrives.
 - Uses `--print after_move:filepath` to report the exact saved path.
 - Cancels the child process cleanly on `Ctrl+C`.
-- Downloads yt-dlp's platform build on first use, so no Python runtime is
-  needed. `ffmpeg-static` supplies the video/audio toolchain on install.
+- Downloads yt-dlp's platform build on first use, so the CLI has no runtime
+  dependency beyond Node. `ffmpeg-static` supplies the video/audio toolchain on
+  install.
 
 ---
 
@@ -232,16 +233,10 @@ media-cat/
 ├── test/                  # unit tests (node:test, no network)
 ├── assets/                # page CSS, JS, favicon, preview image
 ├── index.html             # landing page served by GitHub Pages
-├── scripts/serve.sh       # preview the landing page
-├── src/mediacat.py        # legacy Python CLI (v1)
-├── install.sh             # legacy macOS/Linux installer
-├── install.ps1            # legacy Windows installer
+├── scripts/serve.mjs      # preview the landing page
 ├── README.md
 └── LICENSE
 ```
-
-The old Python CLI and shell installers remain in the repository so existing
-users keep working, but npm is the supported installation path.
 
 ---
 
@@ -288,7 +283,7 @@ contains the npm install command, an animated terminal demo, the command cheat
 sheet, and the FAQ.
 
 ```bash
-./scripts/serve.sh          # http://127.0.0.1:8080
+node scripts/serve.mjs      # http://127.0.0.1:8080
 ```
 
 The page is live at <https://muhammadkaifnazeer.github.io/media-cat/>, served

@@ -37,6 +37,7 @@
     "node": ">=18.17"
   },
   "scripts": {
+    "serve": "node scripts/serve.mjs",
     "test": "node --test",
     "prepublishOnly": "npm test"
   },

@@ -719,8 +719,6 @@ h1, h2, h3, p { margin: 0; }
 .mini-term .down { color: var(--amber); }
 .mini-term .blocks { color: var(--green); opacity: 0.75; }
 .mini-term .path { color: var(--blue); }
-.mini-term .dim-line { opacity: 0.68; }
-.mini-term .blank-line { height: 14px; }
 .mini-term .badge-line {
   display: flex;
   align-items: baseline;
