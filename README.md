@@ -33,11 +33,19 @@ mediacat audio mp3 320k "https://soundcloud.com/..."
 ## Install
 
 ```bash
-npm install -g mediacat
+npm i -g mediacat
 ```
 
 That's it. media cat works on **macOS, Linux and Windows** — natively, with no
-Python, Homebrew, Chocolatey, WSL, curl or PowerShell installer.
+Python, Homebrew, Chocolatey, WSL, or platform-specific installer.
+
+Prefer to keep it inside a project? Install it locally and run the binary from
+`node_modules/.bin`:
+
+```bash
+npm i mediacat
+npx mediacat "<url>"
+```
 
 What the package handles for you:
 
@@ -286,26 +294,11 @@ sheet, and the FAQ.
 The page is live at <https://muhammadkaifnazeer.github.io/media-cat/>, served
 from the `main` branch by GitHub Pages.
 
-### Legacy installers
-
-Before v2, media cat installed with curl/PowerShell and needed Python. Those
-scripts still work for existing users:
-
-```bash
-curl -fsSL https://muhammadkaifnazeer.github.io/media-cat/install.sh | bash
-```
-
-```powershell
-irm https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/install.ps1 | iex
-```
-
-They are no longer the recommended path. New installs should use npm.
-
 ---
 
 ## Troubleshooting
 
-**`npm install -g mediacat` fails while downloading ffmpeg** — the npm package
+**`npm i -g mediacat` fails while downloading ffmpeg** — the npm package
 uses `ffmpeg-static`, which downloads the platform build during install. Check
 your connection or proxy, then retry. You can also set `MEDIACAT_FFMPEG` to an
 existing ffmpeg binary after installing.

@@ -58,55 +58,12 @@
 
       button.classList.add("copied");
       if (label) label.textContent = "Copied";
-      toast("Install command copied");
+      toast("Copied to clipboard");
       setTimeout(() => {
         button.classList.remove("copied");
         if (label) label.textContent = original;
       }, 2000);
     });
-  });
-
-  /* ---------------------------------------------------------- platform ---- */
-
-  function detectPlatform() {
-    const forced = (new URLSearchParams(window.location.search).get("os") || "").toLowerCase();
-    if (["windows", "win", "win32", "win64"].includes(forced)) return "windows";
-    if (["unix", "mac", "macos", "linux", "posix"].includes(forced)) return "unix";
-
-    const dataPlatform =
-      (navigator.userAgentData && navigator.userAgentData.platform) || "";
-    const probe = [dataPlatform, navigator.platform, navigator.userAgent]
-      .filter(Boolean)
-      .join(" ");
-    return /windows|win32|win64|winnt/i.test(probe) ? "windows" : "unix";
-  }
-
-  const preferredOS = detectPlatform();
-
-  document.querySelectorAll(".install-block").forEach((block) => {
-    const tabs = [...block.querySelectorAll(".install-tab")];
-    if (!tabs.length) return;
-
-    const select = (os) => {
-      block.dataset.platform = os;
-      tabs.forEach((tab) => {
-        const active = tab.dataset.os === os;
-        tab.classList.toggle("is-active", active);
-        tab.setAttribute("aria-selected", active ? "true" : "false");
-      });
-      block
-        .querySelectorAll("[data-unix], [data-windows]")
-        .forEach((node) => {
-          const text = os === "windows" ? node.dataset.windows : node.dataset.unix;
-          if (text !== undefined) node.textContent = text;
-        });
-    };
-
-    tabs.forEach((tab) => {
-      tab.addEventListener("click", () => select(tab.dataset.os));
-    });
-
-    select(preferredOS);
   });
 
   /* --------------------------------------------------------------- nav ---- */
