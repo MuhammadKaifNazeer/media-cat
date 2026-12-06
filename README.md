@@ -15,7 +15,7 @@ was saved.
 
 **Website:** <https://muhammadkaifnazeer.github.io/media-cat/>
 **Documentation:** <https://muhammadkaifnazeer.github.io/media-cat/docs/>
-**Current release:** `2.1.0`
+**Current release:** `2.2.0`
 
 ---
 
@@ -29,6 +29,8 @@ was saved.
 - **Interactive or zero-question** — answer three prompts, or put every answer
   in the command.
 - **Batch downloads** — separate links with commas to download them in order.
+- **Playlists** — add `--playlist` to download every item, with one resolution
+  choice for the whole list.
 - **Bundled tools** — ffmpeg ships with the package and yt-dlp downloads itself
   on the first run. Node is the only prerequisite.
 - **Scriptable** — `--json` prints one machine-readable report.
@@ -99,13 +101,20 @@ mediacat "<url>"
 
 1. media cat reads the link and shows the title, channel and duration.
 2. Pick **Default** or **Customize**.
-3. **Default** downloads Video · MP4 · best available (or Audio · MP3 · 320 kbps
-   for audio-only links) into `~/Downloads`.
-4. **Customize** asks for type, format, resolution or bitrate, and folder.
+3. **Default** downloads Video · MP4 · 1080p (or Audio · MP3 · 320 kbps for
+   audio-only links) into `~/Downloads`, showing the real resolution, estimated
+   size and destination first.
+4. **Customize** asks for type, format, resolution or bitrate, and folder. The
+   folder prompt is pre-filled with `~/Downloads` — press Enter to keep it or
+   type any other path.
 5. Watch the progress bar. The final path is printed when it is done.
 
-The Default row shows the estimated size before you choose it. Use `↑`/`↓`
-(or `j`/`k`, or the number keys) and `Enter`. `q` or `Ctrl+C` cancels.
+The Default row shows the actual resolution, estimated size and folder before
+you choose it. Use `↑`/`↓` (or `j`/`k`, or the number keys) and `Enter`. `q` or
+`Ctrl+C` cancels.
+
+If a file with the same name already exists, media cat asks whether to download
+it again as `Title [id] (1).mp4` or skip it. It never silently overwrites a file.
 
 ### Defaults, no questions
 
@@ -161,7 +170,28 @@ mediacat -d "https://example.com/a.mp4, https://example.com/b.mp4"
 If a download fails, media cat reports it and continues with the rest. The final
 exit code is `3` if any download failed. A link that contains a comma inside its
 own query string stays one URL when the text after the comma is not another
-link. To download every item inside one link, use `--playlist`.
+link.
+
+### Playlist downloads
+
+A playlist link downloads one item by default. Add `--playlist` to download
+every item instead:
+
+```bash
+mediacat --playlist "https://www.youtube.com/playlist?list=…"
+mediacat -d --playlist "https://www.youtube.com/playlist?list=…"
+mediacat video mp4 1080p --playlist "https://www.youtube.com/watch?v=…&list=…"
+```
+
+Quote playlist links — they almost always contain `&`.
+
+- The **Default** flow picks the best available quality for every item.
+- **Customize** lists the resolutions available across the whole playlist (for
+  example 1080p, 720p and 480p); the chosen height is used wherever it exists.
+- Every item is downloaded on its own, so a failure or a skip does not stop the
+  remaining items.
+- Existing files are handled per item: download again as `Title [id] (1).mp4`
+  or skip, without touching the rest of the playlist.
 
 ---
 
@@ -273,6 +303,11 @@ mediacat --open "<url>"       # open the folder when the download ends
 
 The exact saved path is printed at the end and returned as `path` in JSON.
 
+If a target file already exists, media cat never overwrites it. Choose **Download
+again** to save the next free name (`video.mp4` → `video (1).mp4` → `video (2).mp4`)
+or **Skip** to keep the original. Playlist items and audio downloads follow the
+same rule.
+
 ---
 
 ## Environment
@@ -338,8 +373,12 @@ is `false` and an `errors` array explains what happened.
 
 - Reads metadata with `yt-dlp --dump-single-json` once per link.
 - Shows only the resolutions the source actually offers, with size estimates.
+- For playlists, aggregates the available heights across every entry and applies
+  the chosen height to each item.
 - Builds a format selector that prefers MP4/H.264 + AAC for compatibility, caps
   the height, and falls back to any stream the site has.
+- Never overwrites an existing file; offers the next free `(1)`, `(2)`, … name or
+  skips the item.
 - Parses yt-dlp's progress template into a live bar, with a spinner before the
   first byte arrives.
 - Uses `--print after_move:filepath` to report the exact saved path.

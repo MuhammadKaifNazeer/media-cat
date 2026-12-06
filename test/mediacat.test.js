@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const os = require('node:os');
+const path = require('node:path');
 
 const mc = require('../src/mediacat.js');
 
@@ -148,7 +150,7 @@ test('qualityOptions lists only available heights', () => {
   assert.equal(options[0][0], 'Best available');
   assert.match(options[0][1], /10\.5 MB/);
   assert.deepEqual([...sizes.keys()].sort((a, b) => b - a), [1080, 720, 360]);
-  assert.equal(options[1][0], '1080p · Full HD');
+  assert.equal(options[1][0], '1080p');
 });
 
 test('sourceType and defaultPlan', () => {
@@ -157,7 +159,7 @@ test('sourceType and defaultPlan', () => {
   const plan = mc.defaultPlan(sampleInfo, '/tmp/downloads');
   assert.equal(plan.type, 'video');
   assert.equal(plan.format, 'mp4');
-  assert.equal(plan.quality, 'best');
+  assert.equal(plan.quality, '1080');
   assert.equal(plan.size, 11_000_000);
   const audio = mc.defaultPlan({ formats: [{ vcodec: 'none', acodec: 'mp3' }], duration: 10 }, '/tmp');
   assert.equal(audio.format, 'mp3');
@@ -186,6 +188,7 @@ test('downloadArgs builds a video selector', () => {
   assert.equal(args[args.indexOf('--merge-output-format') + 1], 'mp4');
   assert.equal(args[args.indexOf('--paths') + 1], 'home:/tmp');
   assert.equal(args[args.indexOf('--ffmpeg-location') + 1], '/opt');
+  assert.equal(args.includes('--no-overwrites'), true);
   assert.equal(args[args.length - 1], 'https://x');
 });
 
@@ -223,4 +226,230 @@ test('parseArgs accepts flags before and after the URL', () => {
 test('parseArgs rejects unknown flags and missing values', () => {
   assert.throws(() => mc.parseArgs(['--nope']), /Unknown flag/);
   assert.throws(() => mc.parseArgs(['--dir']), /Missing value/);
+});
+
+test('editable download path uses the entered folder directly', () => {
+  const fallback = path.join(os.tmpdir(), 'Downloads');
+  const entered = path.join(os.tmpdir(), 'Downloads', 'naat');
+  assert.equal(mc.resolveOutdir(entered, fallback), entered);
+  assert.equal(mc.resolveOutdir('', fallback), path.resolve(fallback));
+  assert.equal(mc.resolveOutdir('~/Videos', fallback), path.join(os.homedir(), 'Videos'));
+  assert.equal(mc.resolveOutdir('naat', fallback), path.resolve('naat'));
+});
+
+test('default plan shows the real resolution, size and folder', () => {
+  const plan = mc.defaultPlan(sampleInfo, '/tmp/downloads');
+  const summary = mc.planSummary(plan);
+  assert.match(summary, /^Video · MP4 · 1080p · ~10\.5 MB · /);
+  assert.match(summary, /downloads/);
+
+  const audio = mc.defaultPlan(
+    { formats: [{ vcodec: 'none', acodec: 'mp3' }], duration: 10 },
+    '/tmp/downloads'
+  );
+  assert.match(mc.planSummary(audio), /^Audio · MP3 · 320 kbps · ~/);
+});
+
+test('resolution options use real, deduplicated stream heights', () => {
+  const info = {
+    formats: [
+      { vcodec: 'none', acodec: 'mp4a', ext: 'm4a', filesize: 1_000_000 },
+      { vcodec: 'avc1', acodec: 'none', width: 1920, height: 1080, filesize: 10_000_000 },
+      { vcodec: 'vp9', acodec: 'none', width: 1920, height: 1080, filesize: 8_000_000 },
+      { vcodec: 'avc1', acodec: 'none', width: 1280, height: 720, filesize: 5_000_000 },
+    ],
+  };
+  const { options, heights } = mc.qualityOptions(info);
+  assert.deepEqual(heights, [1080, 720]);
+  assert.equal(options.filter(([label]) => label === '1080p').length, 1);
+
+  const uhd = {
+    formats: [{ vcodec: 'avc1', acodec: 'none', width: 3840, height: 2160, filesize: 1 }],
+  };
+  assert.equal(mc.qualityOptions(uhd).options[1][0], '2160p (4K)');
+});
+
+test('the shown resolution matches the generated download selector', () => {
+  const plan = mc.defaultPlan(sampleInfo, '/tmp');
+  const args = mc.downloadArgs(
+    'yt-dlp',
+    null,
+    'https://x',
+    'video',
+    'mp4',
+    String(plan.quality),
+    '320',
+    '/tmp',
+    {}
+  );
+  assert.equal(mc.resolutionLabel(plan.quality), '1080p');
+  assert.match(args[args.indexOf('--format') + 1], /\[height<=1080\]/);
+});
+
+const playlistInfo = {
+  _type: 'playlist',
+  title: 'Mix',
+  entries: [
+    {
+      title: 'A',
+      id: 'a',
+      _filename: 'A [a].mp4',
+      duration: 10,
+      webpage_url: 'https://x/a',
+      formats: [
+        { vcodec: 'none', acodec: 'mp4a', ext: 'm4a', filesize: 1_000_000 },
+        { vcodec: 'avc1', acodec: 'none', width: 1920, height: 1080, filesize: 10_000_000 },
+        { vcodec: 'avc1', acodec: 'none', width: 1280, height: 720, filesize: 5_000_000 },
+      ],
+    },
+    {
+      title: 'B',
+      id: 'b',
+      _filename: 'B [b].mp4',
+      duration: 10,
+      webpage_url: 'https://x/b',
+      formats: [
+        { vcodec: 'none', acodec: 'mp4a', ext: 'm4a', filesize: 1_000_000 },
+        { vcodec: 'avc1', acodec: 'none', width: 1280, height: 720, filesize: 5_000_000 },
+        { vcodec: 'avc1', acodec: 'none', width: 854, height: 480, filesize: 3_000_000 },
+      ],
+    },
+    {
+      title: 'C',
+      id: 'c',
+      _filename: 'C [c].mp4',
+      duration: 10,
+      webpage_url: 'https://x/c',
+      formats: [
+        { vcodec: 'none', acodec: 'mp4a', ext: 'm4a', filesize: 1_000_000 },
+        { vcodec: 'avc1', acodec: 'none', width: 854, height: 480, filesize: 3_000_000 },
+      ],
+    },
+  ],
+};
+
+test('playlist customize offers the union of entry resolutions', () => {
+  const { options, heights } = mc.qualityOptions(playlistInfo);
+  assert.deepEqual(heights, [1080, 720, 480]);
+  assert.deepEqual(options.slice(1).map(([label]) => label), ['1080p', '720p', '480p']);
+
+  const plan = mc.defaultPlan(playlistInfo, '/tmp');
+  assert.equal(plan.quality, '1080');
+  const expected = playlistInfo.entries.reduce(
+    (sum, entry) => sum + mc.estimateSize(entry, 'video', '1080'),
+    0
+  );
+  assert.equal(plan.size, expected);
+});
+
+test('nextAvailablePath keeps the extension and increments', () => {
+  const outdir = path.join(os.tmpdir(), 'mc-collision');
+  const taken = new Set([path.join(outdir, 'video.mp4'), path.join(outdir, 'video (1).mp4')]);
+  assert.equal(
+    mc.nextAvailablePath(outdir, 'video', 'mp4', (file) => taken.has(file)),
+    path.join(outdir, 'video (2).mp4')
+  );
+  assert.equal(
+    mc.nextAvailablePath(outdir, 'clip', 'mp3', () => false),
+    path.join(outdir, 'clip (1).mp3')
+  );
+});
+
+test('existing files are confirmed, renamed or skipped', async () => {
+  const outdir = path.join(os.tmpdir(), 'mc-collision');
+  const existing = new Set([path.join(outdir, 'video.mp4')]);
+  let asked = 0;
+
+  const skipped = await mc.planTarget(outdir, 'video', 'mp4', {
+    exists: (file) => existing.has(file),
+    confirm: async () => {
+      asked += 1;
+      return false;
+    },
+  });
+  assert.equal(skipped.skip, true);
+  assert.equal(asked, 1);
+
+  const renamed = await mc.planTarget(outdir, 'video', 'mp4', {
+    exists: (file) => existing.has(file),
+    confirm: async (file, next) => {
+      assert.equal(file, path.join(outdir, 'video.mp4'));
+      assert.equal(next, path.join(outdir, 'video (1).mp4'));
+      return true;
+    },
+  });
+  assert.equal(renamed.skip, false);
+  assert.equal(renamed.renamed, true);
+  assert.equal(renamed.base, 'video (1)');
+});
+
+test('audio collisions keep the audio extension', async () => {
+  const outdir = path.join(os.tmpdir(), 'mc-collision');
+  const file = path.join(outdir, 'clip.mp3');
+  const target = await mc.planTarget(outdir, 'clip', 'mp3', {
+    exists: (candidate) => candidate === file,
+    confirm: async () => true,
+  });
+  assert.equal(target.base, 'clip (1)');
+  assert.equal(target.path, path.join(outdir, 'clip (1).mp3'));
+});
+
+test('playlist collisions are handled per item', async () => {
+  const outdir = path.join(os.tmpdir(), 'mc-list');
+  const existing = new Set([
+    path.join(outdir, 'A [a].mp4'),
+    path.join(outdir, 'C [c].mp4'),
+  ]);
+  const reserved = new Set();
+  const outcomes = [];
+
+  for (const base of ['A [a]', 'B [b]', 'C [c]']) {
+    const target = await mc.planTarget(outdir, base, 'mp4', {
+      exists: (file) => existing.has(file),
+      confirm: async (file) => !file.includes('C [c]'),
+      reserved,
+    });
+    outcomes.push(target.skip ? 'skip' : path.basename(target.path));
+    if (!target.skip) reserved.add(target.path);
+  }
+
+  assert.deepEqual(outcomes, ['A [a] (1).mp4', 'B [b].mp4', 'skip']);
+});
+
+test('URLs with & stay intact; split fragments ask for quotes', () => {
+  const link =
+    'https://www.youtube.com/watch?v=oqOpbxJnQiw&list=PLyA9N76KCJKv86HBQkKMRVM0a0n4d8wJg&index=3';
+  assert.deepEqual(mc.parseTokens([link]).urls, [link]);
+  assert.throws(
+    () => mc.parseTokens([link.split('&')[0], '&list=PLyA9N76KCJKv86HBQkKMRVM0a0n4d8wJg']),
+    /Wrap the whole link in quotes/
+  );
+  assert.throws(() => mc.parseTokens(['https://x', 'list=PL123']), /quotes/);
+});
+
+test('output naming uses the real filename and preserves the extension', () => {
+  assert.equal(mc.outputBase({ _filename: 'Clip [abc].webm' }), 'Clip [abc]');
+  assert.equal(mc.outputBase({ title: 'Clip', id: 'abc' }), 'Clip [abc]');
+  assert.equal(mc.outputBase({}, 'holiday-clip.mp4'), 'holiday-clip');
+  assert.equal(mc.outputBase({}, '%(title)s.%(ext)s'), null);
+  assert.equal(mc.buildOutputTemplate('Clip [abc] (1)', true), 'Clip [abc] (1).%(ext)s');
+});
+
+test('probe captures yt-dlp’s exact filename', () => {
+  const stdout =
+    '__MC_NAME__abc\tKung Fu Panda ｜ Who Are You [abc].webm\n' +
+    '{"id":"abc","title":"Kung Fu Panda | Who Are You","formats":[]}\n';
+  const info = mc.parseProbeResult(stdout);
+  assert.equal(info._filename, 'Kung Fu Panda ｜ Who Are You [abc].webm');
+  assert.equal(mc.outputBase(info), 'Kung Fu Panda ｜ Who Are You [abc]');
+});
+
+test('playlist probe maps filenames to entries by id', () => {
+  const stdout =
+    '__MC_NAME__a\tA ｜ One [a].mp4\n' +
+    '__MC_NAME__b\tB ｜ Two [b].webm\n' +
+    '{"_type":"playlist","entries":[{"id":"b"},{"id":"a"}]}';
+  const info = mc.parseProbeResult(stdout);
+  assert.equal(info.entries[0]._filename, 'B ｜ Two [b].webm');
+  assert.equal(info.entries[1]._filename, 'A ｜ One [a].mp4');
 });

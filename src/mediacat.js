@@ -20,11 +20,12 @@ const readline = require('node:readline');
 const { spawn, spawnSync } = require('node:child_process');
 const { URL } = require('node:url');
 
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const APP = 'media cat';
 const IS_WINDOWS = process.platform === 'win32';
 const PROGRESS_PREFIX = '__MC_PROGRESS__';
 const FILE_PREFIX = '__MC_FILE__';
+const NAME_PREFIX = '__MC_NAME__';
 
 /* ------------------------------------------------------------------ colors -- */
 
@@ -133,6 +134,11 @@ function prettyPath(value) {
 
 function defaultOutdir() {
   return path.resolve(expandHome(process.env.MEDIACAT_DIR || path.join(os.homedir(), 'Downloads')));
+}
+
+function resolveOutdir(value, fallback = defaultOutdir()) {
+  const text = String(value ?? '').trim();
+  return path.resolve(expandHome(text || fallback));
 }
 
 function cacheDir() {
@@ -445,17 +451,14 @@ const FORMAT_LABELS = {
   ogg: ['OGG', 'open format · good quality'],
 };
 
-const QUALITY_NAMES = {
-  4320: '4320p · 8K',
-  2160: '2160p · 4K',
-  1440: '1440p · 2K',
-  1080: '1080p · Full HD',
-  720: '720p · HD',
-  480: '480p · SD',
-  360: '360p',
-  240: '240p',
-  144: '144p',
-};
+function resolutionLabel(height) {
+  const value = Number(height);
+  if (!Number.isFinite(value) || value <= 0) return null;
+  if (value === 4320) return '4320p (8K)';
+  if (value === 2160) return '2160p (4K)';
+  if (value === 1440) return '1440p (2K)';
+  return `${value}p`;
+}
 
 const URL_RE = /^https?:\/\//i;
 const BARE_URL_RE = /^(?:www\.)?[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}(?::\d+)?(?:[/?#]|$)/i;
@@ -479,6 +482,15 @@ function splitUrlList(token) {
 
   const urls = parts.map(normalizeUrl);
   return urls.every(Boolean) ? urls : [];
+}
+
+function looksLikeUrlFragment(token) {
+  const text = String(token);
+  return (
+    /^&/.test(text) ||
+    /^\?/.test(text) ||
+    /^(?:list|index|t|si|start|feature|pp|ab_channel|v)=/i.test(text)
+  );
 }
 
 function parseFormat(token) {
@@ -575,6 +587,12 @@ function parseTokens(tokens) {
       setOnce('bitrate', bitrate, token);
       continue;
     }
+    if (looksLikeUrlFragment(token)) {
+      throw new UsageError(
+        `'${token}' looks like part of a URL that the shell split apart.\n` +
+          'Wrap the whole link in quotes, e.g. mediacat "https://www.youtube.com/watch?v=…&list=…&index=3"'
+      );
+    }
     throw new UsageError(
       `Don't know what to do with '${token}'.\n` +
         'Use a link, or: video/audio, a format (mp4, mp3…), and a quality (1080p, 320k…).'
@@ -617,8 +635,29 @@ function formatBytes(format) {
   return Number.isFinite(value) ? Math.trunc(value) : 0;
 }
 
+function playlistEntries(info) {
+  if (!info || info._type !== 'playlist' || !Array.isArray(info.entries)) return [];
+  return info.entries.filter(Boolean);
+}
+
+function allFormats(info) {
+  const entries = playlistEntries(info);
+  if (!entries.length) return info.formats || [];
+  const formats = [];
+  for (const entry of entries) formats.push(...(entry.formats || []));
+  return formats;
+}
+
+function bestHeight(info) {
+  let best = 0;
+  for (const height of heightSizes(info).keys()) {
+    if (height > best) best = height;
+  }
+  return best || null;
+}
+
 function heightSizes(info) {
-  const formats = info.formats || [];
+  const formats = allFormats(info);
   let audioM4a = 0;
   let audioAny = 0;
   const videoOnly = new Map();
@@ -674,6 +713,15 @@ function heightSizes(info) {
 }
 
 function estimateSize(info, mediaType, quality = 'best', bitrate = '320') {
+  const entries = playlistEntries(info);
+  if (entries.length) {
+    let total = 0;
+    for (const entry of entries) {
+      total += estimateSize(entry, mediaType, quality, bitrate);
+    }
+    return total;
+  }
+
   if (mediaType === 'audio') {
     let rate = 0;
     if (!['', '0', 'None', 'null', 'undefined'].includes(String(bitrate))) {
@@ -683,7 +731,7 @@ function estimateSize(info, mediaType, quality = 'best', bitrate = '320') {
     const duration = Number(info.duration || 0) || 0;
     if (rate && duration) return Math.trunc((duration * rate * 1000) / 8);
     let best = 0;
-    for (const format of info.formats || []) {
+    for (const format of allFormats(info)) {
       if ((format.vcodec || 'none') === 'none' && (format.acodec || 'none') !== 'none') {
         best = Math.max(best, formatBytes(format));
       }
@@ -712,22 +760,23 @@ function optionSize(size) {
 
 function qualityOptions(info) {
   const sizes = heightSizes(info);
-  let bestSize = 0;
-  for (const meta of sizes.values()) bestSize = Math.max(bestSize, meta.size || 0);
+  const entries = playlistEntries(info);
+  const heights = [...sizes.keys()].sort((a, b) => b - a);
+  const sizeFor = (height) =>
+    entries.length ? estimateSize(info, 'video', String(height)) : sizes.get(height).size || 0;
+  const bestSize = entries.length
+    ? estimateSize(info, 'video', 'best')
+    : Math.max(0, ...[...sizes.values()].map((meta) => meta.size || 0));
   const options = [
     [
       'Best available',
       bestSize ? `highest quality · ${optionSize(bestSize)}` : 'highest quality the site offers',
     ],
   ];
-  for (const height of [...sizes.keys()].sort((a, b) => b - a)) {
-    const meta = sizes.get(height);
-    const width = meta.width || 0;
-    const size = meta.size || 0;
-    const label = width && height && width < height ? `${width}×${height}` : QUALITY_NAMES[height] || `${height}p`;
-    options.push([label, optionSize(size)]);
+  for (const height of heights) {
+    options.push([resolutionLabel(height), optionSize(sizeFor(height))]);
   }
-  return { options, sizes };
+  return { options, sizes, heights };
 }
 
 /* --------------------------------------------------------------- formatting -- */
@@ -811,6 +860,48 @@ function friendlyError(stderr) {
   return hints.length ? `${message}\n${hints.join('\n')}` : message;
 }
 
+function parseProbeResult(stdout) {
+  const lines = String(stdout).split(/\r?\n/);
+  const names = new Map();
+  const ordered = [];
+  const json = [];
+
+  for (const line of lines) {
+    if (line.startsWith(NAME_PREFIX)) {
+      const rest = line.slice(NAME_PREFIX.length);
+      const tab = rest.indexOf('\t');
+      const id = tab === -1 ? '' : rest.slice(0, tab);
+      const name = tab === -1 ? rest : rest.slice(tab + 1);
+      if (name) {
+        names.set(id, name);
+        ordered.push(name);
+      }
+      continue;
+    }
+    json.push(line);
+  }
+
+  let info;
+  try {
+    info = JSON.parse(json.join('\n'));
+  } catch (_) {
+    throw new MediaCatError("The site returned something media cat couldn't read. Try updating yt-dlp.");
+  }
+
+  if (info && info._type === 'playlist' && Array.isArray(info.entries)) {
+    info.entries.forEach((entry, index) => {
+      if (!entry) return;
+      const name = names.get(String(entry.id)) || ordered[index];
+      if (name) entry._filename = name;
+    });
+  } else if (info) {
+    const name = (info.id && names.get(String(info.id))) || ordered[0];
+    if (name) info._filename = name;
+  }
+
+  return info;
+}
+
 async function probe(url, { playlist = false, cookies = null, timeout = 90000 } = {}) {
   const ytdlp = await requireYtdlp();
   const args = [
@@ -821,8 +912,10 @@ async function probe(url, { playlist = false, cookies = null, timeout = 90000 } 
     '20',
     '--retries',
     '3',
+    '--print',
+    `${NAME_PREFIX}%(id)s\t%(filename)s`,
   ];
-  if (playlist) args.push('--yes-playlist', '--flat-playlist');
+  if (playlist) args.push('--yes-playlist');
   else args.push('--no-playlist');
   if (cookies) args.push('--cookies', expandHome(cookies));
   args.push(url);
@@ -837,23 +930,84 @@ async function probe(url, { playlist = false, cookies = null, timeout = 90000 } 
   if (result.code !== 0) {
     throw new MediaCatError(friendlyError(result.stderr));
   }
-  try {
-    return JSON.parse(result.stdout);
-  } catch (_) {
-    throw new MediaCatError("The site returned something media cat couldn't read. Try updating yt-dlp.");
-  }
+  return parseProbeResult(result.stdout);
 }
 
 /* ---------------------------------------------------------------- download -- */
 
-function buildOutputTemplate(name) {
-  if (!name) return '%(title).150B [%(id)s].%(ext)s';
-  if (name.includes('%(')) return name;
+function stripMediaExtension(name) {
   const extension = path.extname(name).slice(1).toLowerCase();
   if ([...AUDIO_FORMATS, ...VIDEO_FORMATS].includes(extension)) {
-    name = name.slice(0, -path.extname(name).length);
+    return name.slice(0, -path.extname(name).length);
   }
-  return `${name}.%(ext)s`;
+  return name;
+}
+
+function buildOutputTemplate(name, literal = false) {
+  if (!name) return '%(title).150B [%(id)s].%(ext)s';
+  if (!literal && name.includes('%(')) return name;
+  const base = stripMediaExtension(name);
+  return `${literal ? base.replace(/%/g, '%%') : base}.%(ext)s`;
+}
+
+function outputBase(info, name) {
+  if (name) {
+    if (name.includes('%(')) return null;
+    return stripMediaExtension(name);
+  }
+  if (!info) return null;
+  if (info._filename) {
+    return path.basename(info._filename, path.extname(info._filename));
+  }
+  if (!info.title && !info.id) return null;
+  const title = String(info.title || 'download')
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')
+    .trim();
+  const id = info.id ? ` [${info.id}]` : '';
+  return `${title.slice(0, 150)}${id}`;
+}
+
+function nextAvailablePath(outdir, base, ext, isTaken = (file) => fs.existsSync(file)) {
+  let index = 1;
+  while (true) {
+    const candidate = path.join(outdir, `${base} (${index}).${ext}`);
+    if (!isTaken(candidate)) return candidate;
+    index += 1;
+  }
+}
+
+async function planTarget(outdir, base, ext, options = {}) {
+  const exists = options.exists || ((file) => fs.existsSync(file));
+  const reserved = options.reserved || null;
+  const confirm = options.confirm || null;
+  const taken = (file) => exists(file) || Boolean(reserved && reserved.has(file));
+  const original = path.join(outdir, `${base}.${ext}`);
+
+  if (!taken(original)) return { path: original, base, renamed: false, skip: false };
+
+  const next = nextAvailablePath(outdir, base, ext, taken);
+  if (confirm && exists(original) && !(reserved && reserved.has(original))) {
+    const again = await confirm(original, next);
+    if (!again) return { path: original, base, renamed: false, skip: true };
+  }
+  return {
+    path: next,
+    base: path.basename(next, `.${ext}`),
+    renamed: true,
+    skip: false,
+  };
+}
+
+async function confirmReplace(file, next) {
+  const choice = await choose(
+    'That file already exists',
+    [
+      ['Download again', `save as ${path.basename(next)}`],
+      ['Skip', `keep ${path.basename(file)}`],
+    ],
+    0
+  );
+  return choice === 0;
 }
 
 function downloadArgs(ytdlp, ffmpeg, url, mediaType, format, quality, bitrate, outdir, opts = {}) {
@@ -864,6 +1018,7 @@ function downloadArgs(ytdlp, ffmpeg, url, mediaType, format, quality, bitrate, o
     '--no-colors',
     '--no-warnings',
     '--no-simulate',
+    '--no-overwrites',
     '--progress-template',
     `download:${PROGRESS_PREFIX}%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(progress._total_bytes_str)s|%(progress.downloaded_bytes)s`,
     '--print',
@@ -871,7 +1026,7 @@ function downloadArgs(ytdlp, ffmpeg, url, mediaType, format, quality, bitrate, o
     '--paths',
     `home:${outdir}`,
     '--output',
-    buildOutputTemplate(opts.name),
+    buildOutputTemplate(opts.name, opts.literalName),
     '--trim-filenames',
     '150',
     '--socket-timeout',
@@ -1079,7 +1234,7 @@ async function runDownload(url, mediaType, format, quality, bitrate, outdir, opt
 function qualityText(mediaType, quality, bitrate) {
   if (mediaType === 'audio') return `${bitrate} kbps`;
   if (!quality || quality === 'best') return 'best available';
-  return QUALITY_NAMES[quality] || `${quality}p`;
+  return resolutionLabel(quality) || `${quality}p`;
 }
 
 function printSuccess(result) {
@@ -1101,7 +1256,7 @@ function printSuccess(result) {
 
 /* --------------------------------------------------------------- prompts -- */
 
-function askLine(prompt) {
+function askLine(prompt, prefill = '') {
   return new Promise((resolve) => {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
     let settled = false;
@@ -1112,6 +1267,7 @@ function askLine(prompt) {
       resolve(value);
     };
     rl.question(prompt, (answer) => done(answer));
+    if (prefill) rl.write(prefill);
     rl.on('close', () => done(''));
   });
 }
@@ -1225,7 +1381,7 @@ function choose(title, options, defaultIndex = 0) {
 }
 
 async function askText(label, defaultValue) {
-  const answer = (await askLine(`  ${bold(label)} ${dim(`[${defaultValue}]`)}  `)).trim();
+  const answer = (await askLine(`  ${bold(label)}  `, String(defaultValue))).trim();
   return answer || defaultValue;
 }
 
@@ -1252,7 +1408,7 @@ function needsAnswers(parsed) {
 }
 
 function sourceType(info) {
-  const formats = info.formats || [];
+  const formats = allFormats(info);
   let sawAudio = false;
   for (const format of formats) {
     const vcodec = format.vcodec;
@@ -1272,14 +1428,27 @@ function sourceType(info) {
 
 function defaultPlan(info, outdir) {
   const kind = sourceType(info);
+  const best = kind === 'video' ? bestHeight(info) : null;
+  const quality = best ? String(best) : null;
   return {
     type: kind,
     format: kind === 'video' ? 'mp4' : 'mp3',
-    quality: kind === 'video' ? 'best' : null,
+    quality,
     bitrate: kind === 'video' ? null : '320',
     outdir: String(outdir || defaultOutdir()),
-    size: estimateSize(info, kind),
+    size: estimateSize(info, kind, quality || 'best'),
   };
+}
+
+function planSummary(plan) {
+  const format = String(plan.format || (plan.type === 'audio' ? 'mp3' : 'mp4')).toUpperCase();
+  const detail =
+    plan.type === 'video'
+      ? resolutionLabel(plan.quality) || 'best available'
+      : `${plan.bitrate || '320'} kbps`;
+  return `${plan.type === 'video' ? 'Video' : 'Audio'} · ${format} · ${detail}${sizeHint(plan.size || 0)} · ${prettyPath(
+    plan.outdir
+  )}`;
 }
 
 async function resolveInteractive(parsed, info) {
@@ -1291,11 +1460,7 @@ async function resolveInteractive(parsed, info) {
   if (choicesMissing) {
     const outdir = parsed.outdir ? path.resolve(expandHome(parsed.outdir)) : defaultOutdir();
     const plan = defaultPlan(info, outdir);
-    const hint = sizeHint(plan.size || 0);
-    const summary =
-      plan.type === 'video'
-        ? `Video · MP4 · best available${hint} · ${prettyPath(outdir)}`
-        : `Audio · MP3 · 320 kbps${hint} · ${prettyPath(outdir)}`;
+    const summary = planSummary(plan);
     const choice = await choose(
       'How do you want to download?',
       [
@@ -1339,13 +1504,12 @@ async function resolveInteractive(parsed, info) {
 
   if (mediaType === 'video') {
     if (!parsed.quality) {
-      const { options, sizes } = qualityOptions(info);
+      const { options, heights } = qualityOptions(info);
       if (options.length === 1) {
         parsed.quality = 'best';
       } else {
         const choice = await choose('Which resolution? · estimated size', options, 0);
-        parsed.quality =
-          choice === 0 ? 'best' : String([...sizes.keys()].sort((a, b) => b - a)[choice - 1]);
+        parsed.quality = choice === 0 ? 'best' : String(heights[choice - 1]);
       }
     }
     parsed.bitrate = null;
@@ -1371,9 +1535,7 @@ async function resolveInteractive(parsed, info) {
   }
 
   if (!parsed.outdir) {
-    parsed.outdir = path.resolve(
-      expandHome(await askText('Save downloads to', String(parsed.outdir || defaultOutdir())))
-    );
+    parsed.outdir = resolveOutdir(await askText('Save downloads to', defaultOutdir()));
   }
 
   parsed.type = mediaType;
@@ -1443,6 +1605,10 @@ const HELP = `media cat — download video or audio from almost any link.
 
 usage:
   mediacat [type] [format] [quality] "<url>[, <url>…]" [flags]
+
+quotes:
+  wrap links containing & or spaces in quotes, or the shell will split them:
+  mediacat "https://www.youtube.com/watch?v=…&list=…&index=3"
 
 options:
   -t, --type video|audio       media type
@@ -1691,7 +1857,11 @@ async function promptForUrl(parsed) {
 async function readInfo(url, opts) {
   const spinner = new Spinner('Reading the link…').start();
   try {
-    return await probe(url, { playlist: opts.playlist, cookies: opts.cookies });
+    return await probe(url, {
+      playlist: opts.playlist,
+      cookies: opts.cookies,
+      timeout: opts.playlist ? 300000 : 90000,
+    });
   } finally {
     spinner.stop();
   }
@@ -1735,12 +1905,15 @@ function requireFfmpegOrThrow() {
 
 function printDefaults(settings, info, outdir) {
   const { mediaType, format, quality, bitrate } = settings;
-  const chosen = qualityText(mediaType, quality || 'best', bitrate || '320');
-  const size = estimateSize(info, mediaType, quality || 'best', bitrate || '320');
-  process.stdout.write(
-    `  ${dim('Defaults')}  ${mediaType[0].toUpperCase()}${mediaType.slice(1)} · ${format.toUpperCase()} · ` +
-      `${chosen}${sizeHint(size)} · ${prettyPath(outdir)}\n`
-  );
+  const plan = {
+    type: mediaType,
+    format,
+    quality: mediaType === 'video' && (!quality || quality === 'best') ? bestHeight(info) : quality,
+    bitrate,
+    outdir,
+    size: estimateSize(info, mediaType, quality || 'best', bitrate || '320'),
+  };
+  process.stdout.write(`  ${dim('Defaults')}  ${planSummary(plan)}\n`);
 }
 
 function printReady(settings, outdir) {
@@ -1749,7 +1922,7 @@ function printReady(settings, outdir) {
     mediaType === 'video'
       ? quality === 'best'
         ? 'best available'
-        : QUALITY_NAMES[quality] || `${quality}p`
+        : resolutionLabel(quality) || `${quality}p`
       : `${bitrate} kbps`;
   process.stdout.write('\n');
   process.stdout.write(
@@ -1757,10 +1930,49 @@ function printReady(settings, outdir) {
   );
 }
 
-async function downloadAll(parsed, opts, infos, settings, outdir, ffmpeg) {
+async function downloadItem(url, info, opts, settings, outdir, ffmpeg, reserved) {
   const { mediaType, format, quality, bitrate } = settings;
+  const base = outputBase(info, opts.name);
+  let name = opts.name;
+  let literalName = false;
+  let skipped = false;
+
+  if (base) {
+    const target = await planTarget(outdir, base, format, {
+      reserved,
+      confirm: opts.askCollisions && !opts.dryRun ? confirmReplace : null,
+    });
+    if (target.skip) {
+      process.stdout.write(`  ${dim('Skipped')}  ${prettyPath(target.path)} ${dim('already exists')}\n`);
+      skipped = true;
+    } else {
+      reserved.add(target.path);
+      if (target.renamed) {
+        name = target.base;
+        literalName = true;
+      }
+    }
+  }
+
+  if (skipped) return null;
+
+  return runDownload(url, mediaType, format, quality || 'best', bitrate || '320', outdir, {
+    name,
+    literalName,
+    cookies: opts.cookies,
+    playlist: opts.playlist,
+    metadata: opts.metadata,
+    dryRun: opts.dryRun,
+    json: opts.json,
+    verbose: opts.verbose,
+    ffmpeg,
+  });
+}
+
+async function downloadAll(parsed, opts, infos, settings, outdir, ffmpeg) {
   const results = [];
   const failures = [];
+  const reserved = new Set();
 
   for (let index = 0; index < parsed.urls.length; index += 1) {
     const url = parsed.urls[index];
@@ -1778,27 +1990,47 @@ async function downloadAll(parsed, opts, infos, settings, outdir, ffmpeg) {
       }
     }
 
-    try {
-      const result = await runDownload(
-        url,
-        mediaType,
-        format,
-        quality || 'best',
-        bitrate || '320',
-        outdir,
-        {
-          name: opts.name,
-          cookies: opts.cookies,
-          playlist: opts.playlist,
-          metadata: opts.metadata,
-          dryRun: opts.dryRun,
-          json: opts.json,
-          verbose: opts.verbose,
-          ffmpeg,
+    const info = infos.get(url);
+    const entries = opts.playlist ? playlistEntries(info) : [];
+
+    if (entries.length) {
+      for (let item = 0; item < entries.length; item += 1) {
+        const entry = entries[item];
+        const entryUrl = entry.webpage_url || entry.original_url || entry.url || url;
+        if (entries.length > 1) {
+          process.stdout.write(
+            `\n  ${dim(`[${item + 1}/${entries.length}]`)} ${entry.title || entryUrl}\n`
+          );
         }
-      );
-      results.push(result);
-      if (!opts.json && !opts.dryRun) printSuccess(result);
+        try {
+          const result = await downloadItem(
+            entryUrl,
+            entry,
+            { ...opts, playlist: false },
+            settings,
+            outdir,
+            ffmpeg,
+            reserved
+          );
+          if (result) {
+            results.push(result);
+            if (!opts.json && !opts.dryRun) printSuccess(result);
+          }
+        } catch (error) {
+          if (error instanceof CancelledError) throw error;
+          failures.push(`${entryUrl}: ${error.message}`);
+          process.stderr.write(`\n  ${red('✖')} ${error.message}\n`);
+        }
+      }
+      continue;
+    }
+
+    try {
+      const result = await downloadItem(url, info, opts, settings, outdir, ffmpeg, reserved);
+      if (result) {
+        results.push(result);
+        if (!opts.json && !opts.dryRun) printSuccess(result);
+      }
     } catch (error) {
       if (error instanceof CancelledError) throw error;
       failures.push(`${url}: ${error.message}`);
@@ -1926,7 +2158,7 @@ async function main(argv = process.argv.slice(2)) {
     parsed.type = settings.mediaType;
     parsed.format = settings.format;
 
-    const outdir = path.resolve(expandHome(parsed.outdir || defaultOutdir()));
+    const outdir = resolveOutdir(parsed.outdir || defaultOutdir());
     ensureWritableDirectory(outdir);
 
     if (opts.defaults && !opts.json) {
@@ -1936,6 +2168,13 @@ async function main(argv = process.argv.slice(2)) {
 
     const ffmpeg = requireFfmpegOrThrow();
     if (interactive) printReady(settings, outdir);
+
+    opts.askCollisions =
+      !opts.json &&
+      !opts.yes &&
+      !opts.defaults &&
+      Boolean(process.stdin.isTTY) &&
+      Boolean(process.stdout.isTTY);
 
     const { results, failures } = await downloadAll(parsed, opts, infos, settings, outdir, ffmpeg);
 
@@ -1969,7 +2208,10 @@ module.exports = {
   formatEta,
   expandHome,
   prettyPath,
+  defaultOutdir,
+  resolveOutdir,
   normalizeUrl,
+  looksLikeUrlFragment,
   parseFormat,
   parseQuality,
   parseBitrate,
@@ -1978,16 +2220,24 @@ module.exports = {
   validate,
   formatBytes,
   heightSizes,
+  allFormats,
+  bestHeight,
   estimateSize,
   sizeHint,
   qualityOptions,
+  resolutionLabel,
   sourceType,
   defaultPlan,
+  planSummary,
   needsAnswers,
   buildOutputTemplate,
+  outputBase,
+  nextAvailablePath,
+  planTarget,
   downloadArgs,
   parseProgress,
   progressLine,
+  parseProbeResult,
   parseArgs,
   main,
 };
