@@ -13,8 +13,8 @@ was saved.
 
 [![media cat terminal demo](https://raw.githubusercontent.com/MuhammadKaifNazeer/media-cat/main/assets/preview.png)](https://muhammadkaifnazeer.github.io/media-cat/)
 
-**Website:** <https://muhammadkaifnazeer.github.io/media-cat/>
-**Documentation:** <https://muhammadkaifnazeer.github.io/media-cat/docs/>
+**Website:** <https://muhammadkaifnazeer.github.io/media-cat/>\
+**Documentation:** <https://muhammadkaifnazeer.github.io/media-cat/docs/>\
 **Current release:** `2.2.0`
 
 ---
