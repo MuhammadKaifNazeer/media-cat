@@ -20,7 +20,7 @@ const readline = require('node:readline');
 const { spawn, spawnSync } = require('node:child_process');
 const { URL } = require('node:url');
 
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const APP = 'media cat';
 const IS_WINDOWS = process.platform === 'win32';
 const PROGRESS_PREFIX = '__MC_PROGRESS__';
@@ -467,6 +467,20 @@ function normalizeUrl(token) {
   return null;
 }
 
+function splitUrlList(token) {
+  const text = String(token).trim();
+  if (!text.includes(',')) return [];
+
+  const parts = text
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length < 2) return [];
+
+  const urls = parts.map(normalizeUrl);
+  return urls.every(Boolean) ? urls : [];
+}
+
 function parseFormat(token) {
   let text = String(token).toLowerCase().trim();
   if (text.startsWith('.')) text = text.slice(1);
@@ -529,6 +543,13 @@ function parseTokens(tokens) {
   for (const raw of tokens) {
     const token = String(raw).trim();
     if (!token) continue;
+
+    const urls = splitUrlList(token);
+    if (urls.length) {
+      parsed.urls.push(...urls);
+      continue;
+    }
+
     const url = normalizeUrl(token);
     if (url) {
       parsed.urls.push(url);
@@ -1461,6 +1482,9 @@ examples:
   mediacat 720p "<url>"
       only the resolution is fixed; the rest is asked
 
+  mediacat "<url-a>, <url-b>, <url-c>"
+      download several links in order
+
   mediacat --list-formats "<url>"
       inspect what the site offers
 
@@ -1654,9 +1678,14 @@ function shouldPrompt(opts, parsed) {
 async function promptForUrl(parsed) {
   const answer = (await askLine(`  ${bold('Paste a link')}  `)).trim();
   if (!answer) throw new UsageError('No link given.');
-  const normalized = normalizeUrl(answer);
-  if (!normalized) throw new UsageError(`'${answer}' doesn't look like a link.`);
-  parsed.urls.push(normalized);
+
+  const urls = splitUrlList(answer);
+  if (!urls.length) {
+    const normalized = normalizeUrl(answer);
+    if (!normalized) throw new UsageError(`'${answer}' doesn't look like a link.`);
+    urls.push(normalized);
+  }
+  parsed.urls.push(...urls);
 }
 
 async function readInfo(url, opts) {

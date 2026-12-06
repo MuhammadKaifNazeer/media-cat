@@ -142,6 +142,25 @@ mediacat "<url>" 1080p mp4 video
 mediacat mp4 video 1080p "<url>"
 ```
 
+### Batch downloads
+
+Pass several links in one quoted argument, separated by commas:
+
+```bash
+mediacat "https://example.com/a.mp4, https://example.com/b.mp4, https://example.com/c.mp4"
+```
+
+Each link is read and downloaded in order using the same type, format, quality
+and folder. Combine it with `-d` to skip every question:
+
+```bash
+mediacat -d "https://example.com/a.mp4, https://example.com/b.mp4"
+```
+
+A link that contains a comma inside its own query string is still treated as
+one URL when the text after the comma doesn't look like another link. To
+download every item inside one link, use `--playlist`.
+
 ### Flags
 
 ```

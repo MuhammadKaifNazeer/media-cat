@@ -54,6 +54,42 @@ test('parseTokens collects shortcuts and URLs', () => {
   assert.equal(parsed.bitrate, null);
 });
 
+test('parseTokens splits comma-separated URLs', () => {
+  const parsed = mc.parseTokens([
+    'video',
+    'mp4',
+    '720p',
+    'https://example.com/a.mp4, https://example.com/b.mp4,https://example.com/c.mp4',
+  ]);
+  assert.deepEqual(parsed.urls, [
+    'https://example.com/a.mp4',
+    'https://example.com/b.mp4',
+    'https://example.com/c.mp4',
+  ]);
+  assert.equal(parsed.type, 'video');
+  assert.equal(parsed.format, 'mp4');
+  assert.equal(parsed.quality, '720');
+});
+
+test('parseTokens normalizes comma-separated bare URLs', () => {
+  const parsed = mc.parseTokens(['youtu.be/a, www.example.com/b']);
+  assert.deepEqual(parsed.urls, ['https://youtu.be/a', 'https://www.example.com/b']);
+});
+
+test('parseTokens keeps a single URL containing a comma intact', () => {
+  const parsed = mc.parseTokens(['https://example.com/watch?v=1,2']);
+  assert.deepEqual(parsed.urls, ['https://example.com/watch?v=1,2']);
+});
+
+test('parseArgs keeps a comma-separated URL argument together', () => {
+  const opts = mc.parseArgs(['-d', 'https://example.com/a.mp4, https://example.com/b.mp4']);
+  assert.deepEqual(opts.tokens, ['https://example.com/a.mp4, https://example.com/b.mp4']);
+  assert.deepEqual(mc.parseTokens(opts.tokens).urls, [
+    'https://example.com/a.mp4',
+    'https://example.com/b.mp4',
+  ]);
+});
+
 test('parseTokens rejects conflicting values', () => {
   assert.throws(() => mc.parseTokens(['mp4', 'mp3']), /Conflicting format/);
   assert.throws(() => mc.parseTokens(['320k', '192k']), /Conflicting bitrate/);
