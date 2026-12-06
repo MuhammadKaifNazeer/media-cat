@@ -778,7 +778,7 @@ function formatTable(info) {
     );
   }
   process.stdout.write('\n');
-  process.stdout.write(`  ${dim('Tip')} use -f <id> to download a specific format, or just let media cat choose.\n\n`);
+  process.stdout.write(`  ${dim('Tip')} use -f to choose a container, or just let media cat choose.\n\n`);
 }
 
 /* ---------------------------------------------------------------- probing -- */
@@ -1442,7 +1442,7 @@ async function update() {
 const HELP = `media cat — download video or audio from almost any link.
 
 usage:
-  mediacat [type] [format] [quality] "<url>" [flags]
+  mediacat [type] [format] [quality] "<url>[, <url>…]" [flags]
 
 options:
   -t, --type video|audio       media type

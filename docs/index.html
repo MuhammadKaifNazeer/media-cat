@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation — media cat</title>
+  <meta name="description" content="Every command, format, and flag in media cat — on one page, with no manual to dig through.">
+  <meta name="theme-color" content="#0b0a0d">
+  <link rel="canonical" href="https://muhammadkaifnazeer.github.io/media-cat/docs/">
+  <meta property="og:title" content="media cat documentation">
+  <meta property="og:description" content="Every command, format, and flag in media cat — on one page, with no manual to dig through.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://muhammadkaifnazeer.github.io/media-cat/docs/">
+  <meta property="og:image" content="https://muhammadkaifnazeer.github.io/media-cat/assets/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css?v=2.1.0-3cd19825">
+  <link rel="stylesheet" href="../assets/docs.css?v=2.1.0-3cd19825">
+</head>
+<body class="docs-page">
+  <a class="skip" href="#docs-article">Skip to content</a>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="doc-progress" id="doc-progress" aria-hidden="true"><span></span></div>
+
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../" aria-label="media cat home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5.6 13.6 4.5 5.2l7.6 4.2Z" fill="currentColor"/><path d="M26.4 13.6 27.5 5.2l-7.6 4.2Z" fill="currentColor"/><path d="M16 9.9c-6.2 0-11 4.3-11 9.9 0 5.4 4.8 7.8 11 7.8s11-2.4 11-7.8c0-5.6-4.8-9.9-11-9.9Z" stroke="currentColor" stroke-width="2.1"/><path d="M14.1 15.4v6.4l5.4-3.2-5.4-3.2Z" fill="currentColor"/></svg></span><span class="brand-word">media<em>cat</em></span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../">Home</a>
+        <a href="#overview" aria-current="page">Docs</a>
+        <a href="#options">Options</a>
+        <a href="https://github.com/MuhammadKaifNazeer/media-cat" rel="noreferrer" target="_blank">GitHub ↗</a>
+        <a href="https://www.npmjs.com/package/mediacat" rel="noreferrer" target="_blank">npm ↗</a>
+      </nav>
+      <a class="btn btn-small nav-cta" href="#install">Install <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main class="docs-main wrap" id="top">
+    <section class="docs-hero">
+      <p class="kicker">Documentation</p>
+      <h1>Everything <em>media cat</em><br><span class="nowrap">can do.</span></h1>
+      <p class="docs-lede">Every command, format, and flag in media cat — on one page, with no manual to dig through.</p>
+      <div class="docs-hero-meta">
+        <span class="docs-pill"><span class="pulse" aria-hidden="true"></span> v2.1.0</span>
+        <span class="docs-pill">Node 18.17+</span>
+        <span class="docs-pill">1,000+ sites</span>
+        <span class="docs-pill">MIT</span>
+        <a class="text-link" href="#options">Jump to options <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="install install-block docs-install">
+        <div class="install-label">
+          <span>Install</span>
+          <a class="install-npm" href="https://www.npmjs.com/package/mediacat" rel="noreferrer" target="_blank">npm ↗ · Node 18.17+</a>
+        </div>
+        <div class="install-row">
+          <code id="docs-install-command">npm i -g mediacat</code>
+          <button class="copy" type="button" data-copy="#docs-install-command" aria-label="Copy install command" title="Copy install command">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor"/></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+        <p class="install-foot">Then run <code>mediacat "&lt;url&gt;"</code>.</p>
+      </div>
+    </section>
+
+    <div class="docs-layout">
+      <aside class="docs-side" aria-label="Documentation sections">
+        <div class="docs-side-inner">
+          <div class="docs-side-head">
+            <span>On this page</span>
+            <span class="docs-side-version">v2.1.0</span>
+          </div>
+          <label class="docs-search">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.4" stroke="currentColor" stroke-width="1.3"/><path d="m10.3 10.3 3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <input id="docs-filter" type="search" placeholder="Filter sections…" autocomplete="off" spellcheck="false" aria-label="Filter documentation sections">
+            <kbd>/</kbd>
+          </label>
+          <nav class="docs-toc" id="docs-toc" aria-label="On this page">
+            <div class="docs-toc-group" data-toc-group>
+        <p class="docs-toc-title">Get started</p>
+        <a href="#overview" data-toc-link>Overview</a><a href="#install" data-toc-link>Install</a><a href="#quick-start" data-toc-link>Quick start</a>
+      </div><div class="docs-toc-group" data-toc-group>
+        <p class="docs-toc-title">Using media cat</p>
+        <a href="#batch" data-toc-link>Batch downloads</a><a href="#choosing" data-toc-link>Choose what you get</a><a href="#output" data-toc-link>Output and naming</a>
+      </div><div class="docs-toc-group" data-toc-group>
+        <p class="docs-toc-title">Reference</p>
+        <a href="#formats" data-toc-link>Formats and quality</a><a href="#options" data-toc-link>Options</a><a href="#environment" data-toc-link>Environment variables</a><a href="#json" data-toc-link>JSON output</a>
+      </div><div class="docs-toc-group" data-toc-group>
+        <p class="docs-toc-title">Help</p>
+        <a href="#troubleshooting" data-toc-link>Troubleshooting</a><a href="#how-it-works" data-toc-link>How it works</a><a href="#legal" data-toc-link>Legal and license</a>
+      </div>
+          </nav>
+          <div class="docs-side-foot">
+            <a class="text-link" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+          </div>
+        </div>
+      </aside>
+
+      <article class="docs-article" id="docs-article">
+        <div class="doc-cards"><a class="doc-card" href="#install"><span class="doc-card-tag">start here</span><span class="doc-card-title">Install</span><span class="doc-card-body">One npm command, then a link.</span></a><a class="doc-card" href="#batch"><span class="doc-card-tag">2.1</span><span class="doc-card-title">Batch downloads</span><span class="doc-card-body">Several links in one quoted argument.</span></a><a class="doc-card" href="#json"><span class="doc-card-tag">automate</span><span class="doc-card-title">JSON output</span><span class="doc-card-body">Pipe clean results into a script.</span></a></div>
+<h2 id="overview">Overview<a class="doc-anchor" href="#overview" aria-label="Link to Overview">#</a></h2>
+<p>media cat is a small Node CLI that downloads video or audio from the internet. It uses yt-dlp for site support and ships its own ffmpeg, so <strong><code>npm i -g mediacat</code> is the whole setup</strong>.</p>
+<p>Current release: <strong>v2.1.0</strong> · Node <strong>18.17+</strong> · macOS, Linux and Windows.</p>
+<ul><li><strong>1,000+ sites</strong> — YouTube, TikTok, Instagram, X, Reddit, Vimeo, SoundCloud, Twitch and anything else yt-dlp can read.</li><li><strong>Video or audio</strong> — MP4, WEBM, MKV, MP3, M4A, OPUS, OGG, WAV, FLAC, AAC.</li><li><strong>Real choices</strong> — actual resolutions, bitrates and size estimates, not a single “best quality” button.</li><li><strong>Zero-question mode</strong> — put every answer in the command and walk away.</li><li><strong>Batch downloads</strong> — separate links with commas to download them in order.</li><li><strong>Scriptable</strong> — <code>--json</code> prints one machine-readable report.</li></ul>
+<div class="doc-callout doc-callout--tip"><p class="doc-callout-title">Only want one file?</p><p>Run <code>mediacat &quot;&lt;url&gt;&quot;</code> and choose <strong>Default</strong>. That is the whole tutorial.</p></div>
+<h2 id="install">Install<a class="doc-anchor" href="#install" aria-label="Link to Install">#</a></h2>
+<p>Install it globally:</p>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-1" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-1">npm i <span class="tok-flag">-g</span> mediacat</code></pre></div>
+<p>Check the install and the tools it will use:</p>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-2" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-2">mediacat <span class="tok-flag">--version</span>
+mediacat <span class="tok-flag">--doctor</span></code></pre></div>
+<p>Prefer to keep it inside a project? Install it locally and call the binary through <code>npx</code>:</p>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-3" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-3">npm i mediacat
+npx mediacat <span class="tok-string">&quot;&lt;url&gt;&quot;</span></code></pre></div>
+<h3 id="what-npm-installs">What npm installs<a class="doc-anchor" href="#what-npm-installs" aria-label="Link to What npm installs">#</a></h3>
+<div class="doc-table-wrap"><table><thead><tr><th style="text-align:left">Piece</th><th style="text-align:left">What it does</th></tr></thead><tbody><tr><td style="text-align:left">Node.js 18.17+</td><td style="text-align:left">runs the CLI</td></tr><tr><td style="text-align:left">ffmpeg</td><td style="text-align:left">bundled through <code>ffmpeg-static</code>; merges video with audio and converts audio</td></tr><tr><td style="text-align:left">yt-dlp</td><td style="text-align:left">downloaded once on the first run and cached outside the package</td></tr></tbody></table></div>
+<div class="doc-callout doc-callout--note"><p class="doc-callout-title">The first run is slower</p><p>The first command downloads a standalone yt-dlp build. Later runs start immediately. <code>mediacat --doctor</code> shows whether the cache is ready.</p></div>
+<p>Remove the CLI with <code>npm uninstall -g mediacat</code>. Downloads are never deleted. The yt-dlp cache lives in <code>~/.cache/mediacat</code> on Linux, <code>~/Library/Caches/mediacat</code> on macOS, and <code>%LOCALAPPDATA%\mediacat</code> on Windows.</p>
+<h2 id="quick-start">Quick start<a class="doc-anchor" href="#quick-start" aria-label="Link to Quick start">#</a></h2>
+<h3 id="let-it-ask">Let it ask<a class="doc-anchor" href="#let-it-ask" aria-label="Link to Let it ask">#</a></h3>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-4" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-4">mediacat <span class="tok-string">&quot;&lt;url&gt;&quot;</span></code></pre></div>
+<p>media cat reads the title, channel and duration, then offers two choices:</p>
+<ol><li><strong>Default</strong> — Video · MP4 · best available (or Audio · MP3 · 320 kbps for audio-only links) into <code>~/Downloads</code>.</li><li><strong>Customize</strong> — pick the type, format, resolution or bitrate, and folder.</li></ol>
+<p>Use <code>↑</code>/<code>↓</code> (or <code>j</code>/<code>k</code>, or the number keys) and <code>Enter</code>. <code>q</code> or <code>Ctrl+C</code> cancels.</p>
+<h3 id="answer-nothing">Answer nothing<a class="doc-anchor" href="#answer-nothing" aria-label="Link to Answer nothing">#</a></h3>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-5" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-5">mediacat <span class="tok-flag">-d</span> <span class="tok-string">&quot;&lt;url&gt;&quot;</span></code></pre></div>
+<p><code>-d</code>/<code>--defaults</code> skips the menu and uses the same smart defaults. <code>-y</code>/<code>--yes</code> also never prompts.</p>
+<h3 id="answer-everything">Answer everything<a class="doc-anchor" href="#answer-everything" aria-label="Link to Answer everything">#</a></h3>
+<p>Anything you put in the command skips the matching question:</p>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-6" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-6">mediacat video mp4 1080p <span class="tok-string">&quot;&lt;url&gt;&quot;</span>      # nothing is asked
+mediacat audio mp3 320k <span class="tok-string">&quot;&lt;url&gt;&quot;</span>       # audio, 320 kbps
+mediacat 720p <span class="tok-string">&quot;&lt;url&gt;&quot;</span>                 # only the resolution is fixed
+mediacat video <span class="tok-string">&quot;&lt;url&gt;&quot;</span>                # type fixed; format and quality asked</code></pre></div>
+<p>Positional arguments are order-independent:</p>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-7" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-7">mediacat <span class="tok-string">&quot;&lt;url&gt;&quot;</span> 1080p mp4 video
+mediacat mp4 video 1080p <span class="tok-string">&quot;&lt;url&gt;&quot;</span></code></pre></div>
+<div class="doc-callout doc-callout--warn"><p class="doc-callout-title">Quote the whole URL</p><p>A bare <code>&amp;</code> ends the command in most shells. Always wrap links that contain <code>&amp;</code> in quotes: <code>mediacat &quot;https://youtube.com/watch?v=…&amp;list=…&quot;</code>.</p></div>
+<h2 id="batch">Batch downloads<a class="doc-anchor" href="#batch" aria-label="Link to Batch downloads">#</a></h2>
+<p>Pass several links in one quoted argument, separated by commas:</p>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-8" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-8">mediacat <span class="tok-string">&quot;https://example.com/a.mp4, https://example.com/b.mp4, https://example.com/c.mp4&quot;</span></code></pre></div>
+<p>Each link is read and downloaded in order with the same type, format, quality and folder. Add <code>-d</code> to skip every question:</p>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-9" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-9">mediacat <span class="tok-flag">-d</span> <span class="tok-string">&quot;https://example.com/a.mp4, https://example.com/b.mp4&quot;</span></code></pre></div>
+<ul><li>If a download fails, media cat reports it and continues with the rest. The final exit code is <code>3</code> if any download failed.</li><li><code>--json</code> returns one <code>downloads</code> entry per URL.</li><li>A link that contains a comma inside its own query string stays one URL when the text after the comma is not another link.</li><li><code>--list-formats</code> takes one link at a time. To download every item inside one link, use <code>--playlist</code>.</li></ul>
+<h2 id="choosing">Choose what you get<a class="doc-anchor" href="#choosing" aria-label="Link to Choose what you get">#</a></h2>
+<p>When you do not name a type and format, media cat infers them:</p>
+<div class="doc-table-wrap"><table><thead><tr><th style="text-align:left">You passed</th><th style="text-align:left">media cat uses</th></tr></thead><tbody><tr><td style="text-align:left">a video format (<code>mp4</code>, <code>webm</code>, <code>mkv</code>)</td><td style="text-align:left">video</td></tr><tr><td style="text-align:left">an audio format (<code>mp3</code>, <code>m4a</code>, <code>opus</code>, <code>ogg</code>, <code>wav</code>, <code>flac</code>, <code>aac</code>)</td><td style="text-align:left">audio</td></tr><tr><td style="text-align:left">a quality (<code>1080p</code>, <code>720p</code>, <code>best</code>)</td><td style="text-align:left">video</td></tr><tr><td style="text-align:left">a bitrate (<code>320k</code>, <code>192k</code>)</td><td style="text-align:left">audio</td></tr></tbody></table></div>
+<p>The defaults are:</p>
+<div class="doc-table-wrap"><table><thead><tr><th style="text-align:left">Source</th><th style="text-align:left">Default download</th></tr></thead><tbody><tr><td style="text-align:left">Video</td><td style="text-align:left">MP4 · best available · <code>~/Downloads</code></td></tr><tr><td style="text-align:left">Audio-only</td><td style="text-align:left">MP3 · 320 kbps · <code>~/Downloads</code></td></tr></tbody></table></div>
+<p><code>WAV</code> and <code>FLAC</code> are lossless, so a bitrate does not change their quality. media cat uses ffmpeg&#39;s highest quality setting for them.</p>
+<h2 id="output">Output and naming<a class="doc-anchor" href="#output" aria-label="Link to Output and naming">#</a></h2>
+<p>Files go to <code>~/Downloads</code> by default (<code>%USERPROFILE%\Downloads</code> on Windows). Change it with <code>-o</code>/<code>--dir</code> or the <code>MEDIACAT_DIR</code> environment variable:</p>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-10" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-10">mediacat <span class="tok-flag">-o</span> ~/Videos <span class="tok-string">&quot;&lt;url&gt;&quot;</span>
+mediacat <span class="tok-flag">-d</span> <span class="tok-flag">-o</span> <span class="tok-string">&quot;/Volumes/Media&quot;</span> <span class="tok-string">&quot;&lt;url&gt;&quot;</span></code></pre></div>
+<p>The default filename is <code>Title [id].ext</code>. Override it with <code>-n</code>/<code>--name</code>:</p>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-11" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-11">mediacat <span class="tok-flag">-n</span> <span class="tok-string">&quot;holiday-clip&quot;</span> <span class="tok-string">&quot;&lt;url&gt;&quot;</span>          # holiday-clip.mp4
+mediacat <span class="tok-flag">-n</span> <span class="tok-string">&quot;%(title)s.%(ext)s&quot;</span> <span class="tok-string">&quot;&lt;url&gt;&quot;</span>     # a yt-dlp template</code></pre></div>
+<p>If the name contains <code>%(</code>, media cat treats it as a full yt-dlp output template. Otherwise it strips a recognised media extension and appends the real one.</p>
+<p>Useful finishing touches:</p>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-12" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-12">mediacat <span class="tok-flag">--metadata</span> <span class="tok-string">&quot;&lt;url&gt;&quot;</span>   # embed title, artist and other tags
+mediacat <span class="tok-flag">--open</span> <span class="tok-string">&quot;&lt;url&gt;&quot;</span>       # open the folder when the download ends</code></pre></div>
+<p>The exact saved path is printed at the end and returned as <code>path</code> in JSON.</p>
+<h2 id="formats">Formats and quality<a class="doc-anchor" href="#formats" aria-label="Link to Formats and quality">#</a></h2>
+<h3 id="video-formats">Video formats<a class="doc-anchor" href="#video-formats" aria-label="Link to Video formats">#</a></h3>
+<div class="doc-table-wrap"><table><thead><tr><th style="text-align:left">Format</th><th style="text-align:left">Best for</th></tr></thead><tbody><tr><td style="text-align:left"><code>mp4</code></td><td style="text-align:left">plays everywhere; prefers H.264 video + AAC audio</td></tr><tr><td style="text-align:left"><code>webm</code></td><td style="text-align:left">smaller files; prefers VP9 video + Opus audio</td></tr><tr><td style="text-align:left"><code>mkv</code></td><td style="text-align:left">keeps the best streams the site offers in one container</td></tr></tbody></table></div>
+<h3 id="audio-formats">Audio formats<a class="doc-anchor" href="#audio-formats" aria-label="Link to Audio formats">#</a></h3>
+<div class="doc-table-wrap"><table><thead><tr><th style="text-align:left">Format</th><th style="text-align:left">Notes</th></tr></thead><tbody><tr><td style="text-align:left"><code>mp3</code></td><td style="text-align:left">plays everywhere; default for audio-only links</td></tr><tr><td style="text-align:left"><code>m4a</code></td><td style="text-align:left">AAC in an MP4 container; good for Apple devices</td></tr><tr><td style="text-align:left"><code>opus</code></td><td style="text-align:left">small files, excellent quality</td></tr><tr><td style="text-align:left"><code>ogg</code></td><td style="text-align:left">open format</td></tr><tr><td style="text-align:left"><code>wav</code></td><td style="text-align:left">uncompressed and large</td></tr><tr><td style="text-align:left"><code>flac</code></td><td style="text-align:left">lossless and large</td></tr><tr><td style="text-align:left"><code>aac</code></td><td style="text-align:left">efficient, good quality</td></tr></tbody></table></div>
+<h3 id="quality">Quality<a class="doc-anchor" href="#quality" aria-label="Link to Quality">#</a></h3>
+<p>Video quality is a <strong>maximum height</strong>, so <code>720p</code> downloads 720p or lower and never upscales. <code>best</code> lets yt-dlp choose the highest stream available.</p>
+<div class="doc-table-wrap"><table><thead><tr><th style="text-align:left">You can write</th><th style="text-align:left">Height</th></tr></thead><tbody><tr><td style="text-align:left"><code>4320p</code>, <code>8k</code></td><td style="text-align:left">4320</td></tr><tr><td style="text-align:left"><code>2160p</code>, <code>4k</code>, <code>uhd</code></td><td style="text-align:left">2160</td></tr><tr><td style="text-align:left"><code>1440p</code>, <code>2k</code>, <code>qhd</code></td><td style="text-align:left">1440</td></tr><tr><td style="text-align:left"><code>1080p</code>, <code>fhd</code>, <code>fullhd</code></td><td style="text-align:left">1080</td></tr><tr><td style="text-align:left"><code>720p</code>, <code>hd</code></td><td style="text-align:left">720</td></tr><tr><td style="text-align:left"><code>480p</code>, <code>sd</code></td><td style="text-align:left">480</td></tr><tr><td style="text-align:left"><code>360p</code>, <code>240p</code>, <code>144p</code></td><td style="text-align:left">360, 240, 144</td></tr><tr><td style="text-align:left"><code>best</code>, <code>max</code>, <code>highest</code>, <code>source</code></td><td style="text-align:left">highest available</td></tr></tbody></table></div>
+<p>media cat only offers the heights the source actually has, with a size estimate attached.</p>
+<h3 id="audio-bitrate">Audio bitrate<a class="doc-anchor" href="#audio-bitrate" aria-label="Link to Audio bitrate">#</a></h3>
+<p>Use a <code>k</code> or <code>kbps</code> suffix: <code>320k</code>, <code>256k</code>, <code>192k</code>, <code>128k</code>, <code>96k</code>, <code>64k</code>. Any value from <code>32</code> to <code>512</code> kbps is accepted. For lossy formats, that bitrate is passed to ffmpeg; for <code>wav</code> and <code>flac</code> it is ignored.</p>
+<h2 id="options">Options<a class="doc-anchor" href="#options" aria-label="Link to Options">#</a></h2>
+<p>Flags can go before or after the link.</p>
+<div class="doc-table-wrap"><table><thead><tr><th style="text-align:left">Option</th><th style="text-align:left">What it does</th></tr></thead><tbody><tr><td style="text-align:left"><code>-t, --type video or audio</code></td><td style="text-align:left">set the media type</td></tr><tr><td style="text-align:left"><code>-f, --format FORMAT</code></td><td style="text-align:left"><code>mp4</code>, <code>webm</code>, <code>mkv</code>, <code>mp3</code>, <code>m4a</code>, <code>opus</code>, <code>ogg</code>, <code>wav</code>, <code>flac</code>, <code>aac</code></td></tr><tr><td style="text-align:left"><code>-q, --quality QUALITY</code></td><td style="text-align:left">video height (<code>1080p</code>, <code>720p</code>, <code>4k</code>) or <code>best</code></td></tr><tr><td style="text-align:left"><code>-d, --defaults</code></td><td style="text-align:left">skip every question and use smart defaults</td></tr><tr><td style="text-align:left"><code>-y, --yes</code></td><td style="text-align:left">never prompt; use defaults</td></tr><tr><td style="text-align:left"><code>-o, --dir PATH</code></td><td style="text-align:left">folder to save into (default <code>~/Downloads</code>)</td></tr><tr><td style="text-align:left"><code>-n, --name NAME</code></td><td style="text-align:left">custom filename or yt-dlp template</td></tr><tr><td style="text-align:left"><code>--cookies FILE</code></td><td style="text-align:left">a <code>cookies.txt</code> file for private or age-gated media</td></tr><tr><td style="text-align:left"><code>--playlist</code></td><td style="text-align:left">download every item in a playlist</td></tr><tr><td style="text-align:left"><code>--metadata</code></td><td style="text-align:left">embed title, artist and other metadata</td></tr><tr><td style="text-align:left"><code>--open</code></td><td style="text-align:left">open the folder when finished</td></tr><tr><td style="text-align:left"><code>--json</code></td><td style="text-align:left">machine-readable output; never prompts</td></tr><tr><td style="text-align:left"><code>--list-formats</code></td><td style="text-align:left">show every format the source offers (one link at a time)</td></tr><tr><td style="text-align:left"><code>--dry-run</code></td><td style="text-align:left">print the yt-dlp command and download nothing</td></tr><tr><td style="text-align:left"><code>--doctor</code></td><td style="text-align:left">check Node, yt-dlp, ffmpeg and the save folder</td></tr><tr><td style="text-align:left"><code>--update</code></td><td style="text-align:left">download the latest yt-dlp</td></tr><tr><td style="text-align:left"><code>--no-color</code></td><td style="text-align:left">disable colours</td></tr><tr><td style="text-align:left"><code>-v, --verbose</code></td><td style="text-align:left">show yt-dlp output when something fails</td></tr><tr><td style="text-align:left"><code>-h, --help</code></td><td style="text-align:left">show the built-in help</td></tr><tr><td style="text-align:left"><code>--version</code></td><td style="text-align:left">print the version</td></tr></tbody></table></div>
+<div class="doc-callout doc-callout--note"><p class="doc-callout-title">--dry-run still reads the link</p><p>media cat probes the URL first so it can build the right selector. It prints the exact yt-dlp command instead of starting the download.</p></div>
+<h2 id="environment">Environment variables<a class="doc-anchor" href="#environment" aria-label="Link to Environment variables">#</a></h2>
+<div class="doc-table-wrap"><table><thead><tr><th style="text-align:left">Variable</th><th style="text-align:left">Effect</th></tr></thead><tbody><tr><td style="text-align:left"><code>MEDIACAT_DIR</code></td><td style="text-align:left">default save folder</td></tr><tr><td style="text-align:left"><code>MEDIACAT_YTDLP</code></td><td style="text-align:left">path to a specific yt-dlp binary</td></tr><tr><td style="text-align:left"><code>MEDIACAT_FFMPEG</code></td><td style="text-align:left">path to a specific ffmpeg binary</td></tr><tr><td style="text-align:left"><code>MEDIACAT_HOME</code></td><td style="text-align:left">yt-dlp cache location</td></tr><tr><td style="text-align:left"><code>NO_COLOR</code></td><td style="text-align:left">disable colours</td></tr></tbody></table></div>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-13" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-13">MEDIACAT_DIR=~/Videos mediacat <span class="tok-string">&quot;&lt;url&gt;&quot;</span>
+NO_COLOR=1 mediacat <span class="tok-flag">--doctor</span></code></pre></div>
+<h2 id="json">JSON output<a class="doc-anchor" href="#json" aria-label="Link to JSON output">#</a></h2>
+<p><code>--json</code> never prompts and writes one JSON object to stdout:</p>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">bash</span><button class="code-copy" type="button" data-copy="#doc-code-14" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-14">mediacat <span class="tok-flag">--json</span> video mp4 720p <span class="tok-string">&quot;&lt;url&gt;&quot;</span></code></pre></div>
+<div class="doc-code"><div class="doc-code-bar"><span class="doc-code-lang">json</span><button class="code-copy" type="button" data-copy="#doc-code-15" aria-label="Copy code"><span>Copy</span></button></div><pre><code id="doc-code-15">{
+  <span class="tok-key">&quot;ok&quot;</span>: <span class="tok-lit">true</span>,
+  <span class="tok-key">&quot;downloads&quot;</span>: [
+    {
+      <span class="tok-key">&quot;url&quot;</span>: <span class="tok-string">&quot;https://example.com/video&quot;</span>,
+      <span class="tok-key">&quot;path&quot;</span>: <span class="tok-string">&quot;/home/you/Downloads/Title [id].mp4&quot;</span>,
+      <span class="tok-key">&quot;elapsed&quot;</span>: 12.4,
+      <span class="tok-key">&quot;bytes&quot;</span>: 77823904,
+      <span class="tok-key">&quot;type&quot;</span>: <span class="tok-string">&quot;video&quot;</span>,
+      <span class="tok-key">&quot;format&quot;</span>: <span class="tok-string">&quot;mp4&quot;</span>,
+      <span class="tok-key">&quot;quality&quot;</span>: <span class="tok-string">&quot;720&quot;</span>,
+      <span class="tok-key">&quot;bitrate&quot;</span>: <span class="tok-lit">null</span>
+    }
+  ]
+}</code></pre></div>
+<p>Batch downloads add one object per URL to <code>downloads</code>. If something fails, <code>ok</code> is <code>false</code> and an <code>errors</code> array explains what happened.</p>
+<h3 id="exit-codes">Exit codes<a class="doc-anchor" href="#exit-codes" aria-label="Link to Exit codes">#</a></h3>
+<div class="doc-table-wrap"><table><thead><tr><th style="text-align:left">Code</th><th style="text-align:left">Meaning</th></tr></thead><tbody><tr><td style="text-align:left"><code>0</code></td><td style="text-align:left">success</td></tr><tr><td style="text-align:left"><code>1</code></td><td style="text-align:left">environment problem (missing ffmpeg, unwritable folder)</td></tr><tr><td style="text-align:left"><code>2</code></td><td style="text-align:left">bad arguments</td></tr><tr><td style="text-align:left"><code>3</code></td><td style="text-align:left">download or probe failure</td></tr><tr><td style="text-align:left"><code>130</code></td><td style="text-align:left">cancelled with <code>Ctrl+C</code></td></tr></tbody></table></div>
+<h2 id="troubleshooting">Troubleshooting<a class="doc-anchor" href="#troubleshooting" aria-label="Link to Troubleshooting">#</a></h2>
+<p><strong>A site stopped working.</strong> Run <code>mediacat --update</code>. Sites change constantly, and yt-dlp ships fixes for them.</p>
+<p><strong>YouTube asks for verification.</strong> Retry, update yt-dlp, or pass a cookies file exported from a logged-in browser: <code>mediacat --cookies ~/cookies.txt &quot;&lt;url&gt;&quot;</code>.</p>
+<p><strong>The command stops with <code>[1]+ Stopped</code>.</strong> The shell split the link at an unquoted <code>&amp;</code>. Quote the entire URL.</p>
+<p><strong><code>mediacat: command not found</code>.</strong> npm&#39;s global bin folder is not on your <code>PATH</code>. Run <code>npm prefix -g</code>, add its <code>bin</code> folder to <code>PATH</code>, then open a new terminal.</p>
+<p><strong>The npm install failed while downloading ffmpeg.</strong> <code>ffmpeg-static</code> fetches the platform build during install. Check your connection or proxy, then retry. You can also point media cat at an existing binary with <code>MEDIACAT_FFMPEG</code>.</p>
+<p><strong>A live stream will not download.</strong> Live streams are not supported yet. Try again after the stream ends.</p>
+<p><strong>The wrong file was downloaded.</strong> Check the URL, then run <code>mediacat --list-formats &quot;&lt;url&gt;&quot;</code> to see what the source actually offers. For playlists, media cat downloads one item by default; add <code>--playlist</code> for all of them.</p>
+<p><strong>The output is hard to read.</strong> Use <code>--no-color</code>, or set <code>NO_COLOR=1</code>.</p>
+<p><strong>I want to see the exact command.</strong> Run <code>mediacat --dry-run ...</code>.</p>
+<h2 id="how-it-works">How it works<a class="doc-anchor" href="#how-it-works" aria-label="Link to How it works">#</a></h2>
+<p>media cat is a dependency-light Node CLI. It shells out to a standalone yt-dlp binary and to the static ffmpeg bundled with the npm package.</p>
+<ul><li>Reads metadata with <code>yt-dlp --dump-single-json</code> once per link.</li><li>Shows only the resolutions the source actually has, with size estimates.</li><li>Builds a format selector that prefers MP4/H.264 + AAC for compatibility, caps the height you asked for, and falls back to whatever the site offers.</li><li>Parses yt-dlp&#39;s progress template into a live percentage, speed and ETA.</li><li>Uses <code>--print after_move:filepath</code> to report the exact saved path.</li><li>Cancels the child process cleanly on <code>Ctrl+C</code>.</li><li>Downloads yt-dlp on first use, so the CLI has no runtime dependency beyond Node. <code>ffmpeg-static</code> supplies the video and audio toolchain at install time.</li></ul>
+<h2 id="legal">Legal and license<a class="doc-anchor" href="#legal" aria-label="Link to Legal and license">#</a></h2>
+<p>media cat is a front-end for yt-dlp. Download only media you own or have permission to save, and respect each site&#39;s terms of service and copyright law. The authors are not responsible for how you use it.</p>
+<p>MIT © 2026 Muhammad Kaif Nazeer.</p>
+        <div class="docs-end">
+          <p>That's the whole tool. No account, no background service, no mystery.</p>
+          <div class="docs-end-links">
+            <a class="btn btn-small" href="https://www.npmjs.com/package/mediacat" rel="noreferrer" target="_blank">Get it on npm <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-ghost btn-small" href="../">Back to home</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer docs-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="../" aria-label="media cat home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5.6 13.6 4.5 5.2l7.6 4.2Z" fill="currentColor"/><path d="M26.4 13.6 27.5 5.2l-7.6 4.2Z" fill="currentColor"/><path d="M16 9.9c-6.2 0-11 4.3-11 9.9 0 5.4 4.8 7.8 11 7.8s11-2.4 11-7.8c0-5.6-4.8-9.9-11-9.9Z" stroke="currentColor" stroke-width="2.1"/><path d="M14.1 15.4v6.4l5.4-3.2-5.4-3.2Z" fill="currentColor"/></svg></span><span class="brand-word">media<em>cat</em></span></a>
+        <p>A tiny npm CLI for the internet's media.<br>Built with yt-dlp and ffmpeg.</p>
+        <p class="footer-credit">Built with <span class="heart" aria-hidden="true">♥️</span> by <a href="https://muhammad.voxletstudio.com" rel="noreferrer" target="_blank">Muhammad Kaif Nazeer</a></p>
+      </div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="#top">Docs</a>
+        <a href="https://www.npmjs.com/package/mediacat" rel="noreferrer" target="_blank">npm package ↗</a>
+        <a href="https://github.com/MuhammadKaifNazeer/media-cat" rel="noreferrer" target="_blank">GitHub ↗</a>
+      </div>
+      <div class="footer-meta">
+        <span>MIT licensed</span>
+        <span>Latest · v2.1.0</span>
+        <span class="footer-legal">Use for media you have the right to download.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../assets/app.js?v=2.1.0-3cd19825" defer></script>
+  <script src="../assets/docs.js?v=2.1.0-3cd19825" defer></script>
+</body>
+</html>

@@ -45,7 +45,7 @@ function resolveRequestPath(requestUrl) {
   const { pathname } = new URL(requestUrl ?? '/', `http://${HOST}`);
   const decoded = decodeURIComponent(pathname);
   const relative = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
-  const absolute = path.resolve(ROOT, relative);
+  let absolute = path.resolve(ROOT, relative);
 
   if (absolute !== ROOT && !absolute.startsWith(`${ROOT}${path.sep}`)) {
     return null;
@@ -78,6 +78,16 @@ const server = createServer(async (request, response) => {
   } catch {
     send(response, 404, 'Not found\n');
     return;
+  }
+
+  if (info.isDirectory()) {
+    file = path.join(file, 'index.html');
+    try {
+      info = await stat(file);
+    } catch {
+      send(response, 404, 'Not found\n');
+      return;
+    }
   }
 
   if (!info.isFile()) {

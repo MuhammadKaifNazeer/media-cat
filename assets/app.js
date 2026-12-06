@@ -43,7 +43,7 @@
     }
   }
 
-  document.querySelectorAll(".copy").forEach((button) => {
+  document.querySelectorAll("[data-copy]").forEach((button) => {
     button.addEventListener("click", async () => {
       const target = document.querySelector(button.dataset.copy);
       if (!target) return;

@@ -43,6 +43,7 @@ body {
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection { background: var(--amber); color: #171207; }
@@ -115,15 +116,9 @@ h1, h2, h3, p { margin: 0; }
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid transparent;
-  background: rgba(11, 10, 13, 0.68);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-          backdrop-filter: blur(18px) saturate(140%);
-  transition: border-color 0.25s ease, background 0.25s ease;
-}
-.nav.scrolled {
-  border-bottom-color: var(--line);
-  background: rgba(11, 10, 13, 0.86);
+  height: 70px;
+  border: 0;
+  background: transparent;
 }
 
 .nav-inner {
@@ -132,6 +127,35 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   justify-content: space-between;
   gap: 24px;
+  width: min(calc(100% - 48px), var(--wrap));
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  transform: translateY(0);
+  transition:
+    height 0.28s ease,
+    width 0.34s ease,
+    padding 0.28s ease,
+    transform 0.28s ease,
+    background 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.28s ease;
+}
+
+.nav.scrolled .nav-inner {
+  height: 60px;
+  width: min(calc(100% - 48px), 1120px);
+  padding: 0 18px;
+  transform: translateY(6px);
+  border-color: var(--line-strong);
+  border-radius: var(--radius);
+  background: rgba(14, 13, 18, 0.82);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+          backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.42),
+    0 1px 0 rgba(255, 255, 255, 0.045) inset;
 }
 
 .brand {
@@ -178,6 +202,15 @@ h1, h2, h3, p { margin: 0; }
   transition: color 0.18s ease;
 }
 .nav-links a:hover { color: var(--text); }
+.nav-links a[aria-current="page"] { color: var(--text); }
+.nav-links a[aria-current="page"]::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-top: 4px;
+  background: var(--amber);
+}
 
 /* ---------------------------------------------------------------- buttons -- */
 
@@ -1037,6 +1070,18 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 36px); }
+  .nav { height: 64px; }
+  .nav-inner {
+    height: 64px;
+    width: calc(100% - 28px);
+    gap: 14px;
+  }
+  .nav.scrolled .nav-inner {
+    height: 56px;
+    width: calc(100% - 28px);
+    padding: 0 13px;
+    transform: translateY(4px);
+  }
   .section { padding-top: 82px; }
   .hero { padding-top: 42px; padding-bottom: 62px; }
   .hero h1 { font-size: clamp(2.8rem, 12.4vw, 4.4rem); }

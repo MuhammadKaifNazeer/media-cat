@@ -1,0 +1,348 @@
+---
+title: Documentation
+eyebrow: Documentation
+description: Every command, format, and flag in media cat — on one page, with no manual to dig through.
+---
+
+<Cards>
+<Card title="Install" href="#install" tag="start here">One npm command, then a link.</Card>
+<Card title="Batch downloads" href="#batch" tag="2.1">Several links in one quoted argument.</Card>
+<Card title="JSON output" href="#json" tag="automate">Pipe clean results into a script.</Card>
+</Cards>
+
+<!-- group: Get started -->
+
+## Overview {#overview}
+
+media cat is a small Node CLI that downloads video or audio from the internet. It uses yt-dlp for site support and ships its own ffmpeg, so **`npm i -g mediacat` is the whole setup**.
+
+Current release: **v{{version}}** · Node **{{node}}+** · macOS, Linux and Windows.
+
+- **1,000+ sites** — YouTube, TikTok, Instagram, X, Reddit, Vimeo, SoundCloud, Twitch and anything else yt-dlp can read.
+- **Video or audio** — MP4, WEBM, MKV, MP3, M4A, OPUS, OGG, WAV, FLAC, AAC.
+- **Real choices** — actual resolutions, bitrates and size estimates, not a single “best quality” button.
+- **Zero-question mode** — put every answer in the command and walk away.
+- **Batch downloads** — separate links with commas to download them in order.
+- **Scriptable** — `--json` prints one machine-readable report.
+
+<Callout tone="tip" title="Only want one file?">
+Run `mediacat "<url>"` and choose **Default**. That is the whole tutorial.
+</Callout>
+
+## Install {#install}
+
+Install it globally:
+
+```bash
+npm i -g mediacat
+```
+
+Check the install and the tools it will use:
+
+```bash
+mediacat --version
+mediacat --doctor
+```
+
+Prefer to keep it inside a project? Install it locally and call the binary through `npx`:
+
+```bash
+npm i mediacat
+npx mediacat "<url>"
+```
+
+### What npm installs
+
+| Piece | What it does |
+| --- | --- |
+| Node.js 18.17+ | runs the CLI |
+| ffmpeg | bundled through `ffmpeg-static`; merges video with audio and converts audio |
+| yt-dlp | downloaded once on the first run and cached outside the package |
+
+<Callout tone="note" title="The first run is slower">
+The first command downloads a standalone yt-dlp build. Later runs start immediately. `mediacat --doctor` shows whether the cache is ready.
+</Callout>
+
+Remove the CLI with `npm uninstall -g mediacat`. Downloads are never deleted. The yt-dlp cache lives in `~/.cache/mediacat` on Linux, `~/Library/Caches/mediacat` on macOS, and `%LOCALAPPDATA%\mediacat` on Windows.
+
+## Quick start {#quick-start}
+
+### Let it ask
+
+```bash
+mediacat "<url>"
+```
+
+media cat reads the title, channel and duration, then offers two choices:
+
+1. **Default** — Video · MP4 · best available (or Audio · MP3 · 320 kbps for audio-only links) into `~/Downloads`.
+2. **Customize** — pick the type, format, resolution or bitrate, and folder.
+
+Use `↑`/`↓` (or `j`/`k`, or the number keys) and `Enter`. `q` or `Ctrl+C` cancels.
+
+### Answer nothing
+
+```bash
+mediacat -d "<url>"
+```
+
+`-d`/`--defaults` skips the menu and uses the same smart defaults. `-y`/`--yes` also never prompts.
+
+### Answer everything
+
+Anything you put in the command skips the matching question:
+
+```bash
+mediacat video mp4 1080p "<url>"      # nothing is asked
+mediacat audio mp3 320k "<url>"       # audio, 320 kbps
+mediacat 720p "<url>"                 # only the resolution is fixed
+mediacat video "<url>"                # type fixed; format and quality asked
+```
+
+Positional arguments are order-independent:
+
+```bash
+mediacat "<url>" 1080p mp4 video
+mediacat mp4 video 1080p "<url>"
+```
+
+<Callout tone="warn" title="Quote the whole URL">
+A bare `&` ends the command in most shells. Always wrap links that contain `&` in quotes: `mediacat "https://youtube.com/watch?v=…&list=…"`.
+</Callout>
+
+<!-- group: Using media cat -->
+
+## Batch downloads {#batch}
+
+Pass several links in one quoted argument, separated by commas:
+
+```bash
+mediacat "https://example.com/a.mp4, https://example.com/b.mp4, https://example.com/c.mp4"
+```
+
+Each link is read and downloaded in order with the same type, format, quality and folder. Add `-d` to skip every question:
+
+```bash
+mediacat -d "https://example.com/a.mp4, https://example.com/b.mp4"
+```
+
+- If a download fails, media cat reports it and continues with the rest. The final exit code is `3` if any download failed.
+- `--json` returns one `downloads` entry per URL.
+- A link that contains a comma inside its own query string stays one URL when the text after the comma is not another link.
+- `--list-formats` takes one link at a time. To download every item inside one link, use `--playlist`.
+
+## Choose what you get {#choosing}
+
+When you do not name a type and format, media cat infers them:
+
+| You passed | media cat uses |
+| --- | --- |
+| a video format (`mp4`, `webm`, `mkv`) | video |
+| an audio format (`mp3`, `m4a`, `opus`, `ogg`, `wav`, `flac`, `aac`) | audio |
+| a quality (`1080p`, `720p`, `best`) | video |
+| a bitrate (`320k`, `192k`) | audio |
+
+The defaults are:
+
+| Source | Default download |
+| --- | --- |
+| Video | MP4 · best available · `~/Downloads` |
+| Audio-only | MP3 · 320 kbps · `~/Downloads` |
+
+`WAV` and `FLAC` are lossless, so a bitrate does not change their quality. media cat uses ffmpeg's highest quality setting for them.
+
+## Output and naming {#output}
+
+Files go to `~/Downloads` by default (`%USERPROFILE%\Downloads` on Windows). Change it with `-o`/`--dir` or the `MEDIACAT_DIR` environment variable:
+
+```bash
+mediacat -o ~/Videos "<url>"
+mediacat -d -o "/Volumes/Media" "<url>"
+```
+
+The default filename is `Title [id].ext`. Override it with `-n`/`--name`:
+
+```bash
+mediacat -n "holiday-clip" "<url>"          # holiday-clip.mp4
+mediacat -n "%(title)s.%(ext)s" "<url>"     # a yt-dlp template
+```
+
+If the name contains `%(`, media cat treats it as a full yt-dlp output template. Otherwise it strips a recognised media extension and appends the real one.
+
+Useful finishing touches:
+
+```bash
+mediacat --metadata "<url>"   # embed title, artist and other tags
+mediacat --open "<url>"       # open the folder when the download ends
+```
+
+The exact saved path is printed at the end and returned as `path` in JSON.
+
+<!-- group: Reference -->
+
+## Formats and quality {#formats}
+
+### Video formats
+
+| Format | Best for |
+| --- | --- |
+| `mp4` | plays everywhere; prefers H.264 video + AAC audio |
+| `webm` | smaller files; prefers VP9 video + Opus audio |
+| `mkv` | keeps the best streams the site offers in one container |
+
+### Audio formats
+
+| Format | Notes |
+| --- | --- |
+| `mp3` | plays everywhere; default for audio-only links |
+| `m4a` | AAC in an MP4 container; good for Apple devices |
+| `opus` | small files, excellent quality |
+| `ogg` | open format |
+| `wav` | uncompressed and large |
+| `flac` | lossless and large |
+| `aac` | efficient, good quality |
+
+### Quality
+
+Video quality is a **maximum height**, so `720p` downloads 720p or lower and never upscales. `best` lets yt-dlp choose the highest stream available.
+
+| You can write | Height |
+| --- | --- |
+| `4320p`, `8k` | 4320 |
+| `2160p`, `4k`, `uhd` | 2160 |
+| `1440p`, `2k`, `qhd` | 1440 |
+| `1080p`, `fhd`, `fullhd` | 1080 |
+| `720p`, `hd` | 720 |
+| `480p`, `sd` | 480 |
+| `360p`, `240p`, `144p` | 360, 240, 144 |
+| `best`, `max`, `highest`, `source` | highest available |
+
+media cat only offers the heights the source actually has, with a size estimate attached.
+
+### Audio bitrate
+
+Use a `k` or `kbps` suffix: `320k`, `256k`, `192k`, `128k`, `96k`, `64k`. Any value from `32` to `512` kbps is accepted. For lossy formats, that bitrate is passed to ffmpeg; for `wav` and `flac` it is ignored.
+
+## Options {#options}
+
+Flags can go before or after the link.
+
+| Option | What it does |
+| --- | --- |
+| `-t, --type video or audio` | set the media type |
+| `-f, --format FORMAT` | `mp4`, `webm`, `mkv`, `mp3`, `m4a`, `opus`, `ogg`, `wav`, `flac`, `aac` |
+| `-q, --quality QUALITY` | video height (`1080p`, `720p`, `4k`) or `best` |
+| `-d, --defaults` | skip every question and use smart defaults |
+| `-y, --yes` | never prompt; use defaults |
+| `-o, --dir PATH` | folder to save into (default `~/Downloads`) |
+| `-n, --name NAME` | custom filename or yt-dlp template |
+| `--cookies FILE` | a `cookies.txt` file for private or age-gated media |
+| `--playlist` | download every item in a playlist |
+| `--metadata` | embed title, artist and other metadata |
+| `--open` | open the folder when finished |
+| `--json` | machine-readable output; never prompts |
+| `--list-formats` | show every format the source offers (one link at a time) |
+| `--dry-run` | print the yt-dlp command and download nothing |
+| `--doctor` | check Node, yt-dlp, ffmpeg and the save folder |
+| `--update` | download the latest yt-dlp |
+| `--no-color` | disable colours |
+| `-v, --verbose` | show yt-dlp output when something fails |
+| `-h, --help` | show the built-in help |
+| `--version` | print the version |
+
+<Callout tone="note" title="--dry-run still reads the link">
+media cat probes the URL first so it can build the right selector. It prints the exact yt-dlp command instead of starting the download.
+</Callout>
+
+## Environment variables {#environment}
+
+| Variable | Effect |
+| --- | --- |
+| `MEDIACAT_DIR` | default save folder |
+| `MEDIACAT_YTDLP` | path to a specific yt-dlp binary |
+| `MEDIACAT_FFMPEG` | path to a specific ffmpeg binary |
+| `MEDIACAT_HOME` | yt-dlp cache location |
+| `NO_COLOR` | disable colours |
+
+```bash
+MEDIACAT_DIR=~/Videos mediacat "<url>"
+NO_COLOR=1 mediacat --doctor
+```
+
+## JSON output {#json}
+
+`--json` never prompts and writes one JSON object to stdout:
+
+```bash
+mediacat --json video mp4 720p "<url>"
+```
+
+```json
+{
+  "ok": true,
+  "downloads": [
+    {
+      "url": "https://example.com/video",
+      "path": "/home/you/Downloads/Title [id].mp4",
+      "elapsed": 12.4,
+      "bytes": 77823904,
+      "type": "video",
+      "format": "mp4",
+      "quality": "720",
+      "bitrate": null
+    }
+  ]
+}
+```
+
+Batch downloads add one object per URL to `downloads`. If something fails, `ok` is `false` and an `errors` array explains what happened.
+
+### Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | success |
+| `1` | environment problem (missing ffmpeg, unwritable folder) |
+| `2` | bad arguments |
+| `3` | download or probe failure |
+| `130` | cancelled with `Ctrl+C` |
+
+<!-- group: Help -->
+
+## Troubleshooting {#troubleshooting}
+
+**A site stopped working.** Run `mediacat --update`. Sites change constantly, and yt-dlp ships fixes for them.
+
+**YouTube asks for verification.** Retry, update yt-dlp, or pass a cookies file exported from a logged-in browser: `mediacat --cookies ~/cookies.txt "<url>"`.
+
+**The command stops with `[1]+ Stopped`.** The shell split the link at an unquoted `&`. Quote the entire URL.
+
+**`mediacat: command not found`.** npm's global bin folder is not on your `PATH`. Run `npm prefix -g`, add its `bin` folder to `PATH`, then open a new terminal.
+
+**The npm install failed while downloading ffmpeg.** `ffmpeg-static` fetches the platform build during install. Check your connection or proxy, then retry. You can also point media cat at an existing binary with `MEDIACAT_FFMPEG`.
+
+**A live stream will not download.** Live streams are not supported yet. Try again after the stream ends.
+
+**The wrong file was downloaded.** Check the URL, then run `mediacat --list-formats "<url>"` to see what the source actually offers. For playlists, media cat downloads one item by default; add `--playlist` for all of them.
+
+**The output is hard to read.** Use `--no-color`, or set `NO_COLOR=1`.
+
+**I want to see the exact command.** Run `mediacat --dry-run ...`.
+
+## How it works {#how-it-works}
+
+media cat is a dependency-light Node CLI. It shells out to a standalone yt-dlp binary and to the static ffmpeg bundled with the npm package.
+
+- Reads metadata with `yt-dlp --dump-single-json` once per link.
+- Shows only the resolutions the source actually has, with size estimates.
+- Builds a format selector that prefers MP4/H.264 + AAC for compatibility, caps the height you asked for, and falls back to whatever the site offers.
+- Parses yt-dlp's progress template into a live percentage, speed and ETA.
+- Uses `--print after_move:filepath` to report the exact saved path.
+- Cancels the child process cleanly on `Ctrl+C`.
+- Downloads yt-dlp on first use, so the CLI has no runtime dependency beyond Node. `ffmpeg-static` supplies the video and audio toolchain at install time.
+
+## Legal and license {#legal}
+
+media cat is a front-end for yt-dlp. Download only media you own or have permission to save, and respect each site's terms of service and copyright law. The authors are not responsible for how you use it.
+
+MIT © 2026 Muhammad Kaif Nazeer.
