@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://muhammadkaifnazeer.github.io/media-cat/assets/preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/styles.css?v=2.1.0-3">
+  <link rel="stylesheet" href="assets/styles.css?v=2.2.0">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -51,7 +51,7 @@
   <main id="main">
     <section class="hero wrap" id="top">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> <span class="eyebrow-version">Latest · v2.1.0</span> <span class="eyebrow-sep" aria-hidden="true">·</span> npm · macOS · Linux · Windows</p>
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> <span class="eyebrow-version">Latest · v2.2.0</span> <span class="eyebrow-sep" aria-hidden="true">·</span> npm · macOS · Linux · Windows</p>
         <h1>Download <em>anything.</em><br><span class="nowrap">One command.</span></h1>
         <p class="lede">Paste a YouTube, TikTok, Instagram, X, or SoundCloud link. media cat asks what you want — video or audio, format, quality — then saves the file and tells you exactly where it landed.</p>
 
@@ -96,7 +96,7 @@
             </div>
 
             <div class="tl" data-step data-delay="520"><span class="q">?</span> How do you want to download? <span class="a">Default</span></div>
-            <div class="tl" data-step data-delay="480"><span class="faint">Video · MP4 · best available · ~178.9 MB · ~/Downloads</span></div>
+            <div class="tl" data-step data-delay="480"><span class="faint">Video · MP4 · 1080p · ~178.9 MB · ~/Downloads</span></div>
 
             <div class="tl progress" data-step data-delay="760">
               <span class="down">↓</span> <span class="pct">100.0%</span>
@@ -106,7 +106,7 @@
 
             <div class="tl" data-step data-delay="560"><span class="ok">✔</span> <span class="strong">Downloaded</span> in 12.4s</div>
             <div class="tl" data-step data-delay="360"><span class="faint">Saved to</span> <span class="path">~/Downloads/Kung Fu Panda | Who Are You [XbhecuoEgxs].mp4</span></div>
-            <div class="tl" data-step data-delay="340"><span class="faint">Size</span> <span class="faint">178.9 MB · best available · MP4</span></div>
+            <div class="tl" data-step data-delay="340"><span class="faint">Size</span> <span class="faint">178.9 MB · 1080p · MP4</span></div>
             <div class="tl promptline" data-step data-delay="500"><span class="prompt">$</span> <span class="caret" aria-hidden="true"></span></div>
           </div>
           <div class="term-foot">
@@ -155,7 +155,7 @@
           <div class="mini-term">
             <div><span class="prompt">$</span> mediacat <span class="faint">"youtu.be/XbhecuoEgxs?si=rMZCPP5ByfPZsD2i"</span></div>
             <div><span class="q">?</span> How do you want to download? <span class="a">Default</span></div>
-            <div><span class="faint">Video · MP4 · best available · ~178.9 MB</span></div>
+            <div><span class="faint">Video · MP4 · 1080p · ~178.9 MB</span></div>
             <div><span class="ok">✔</span> Downloaded in <span class="faint">12.4s</span></div>
             <div><span class="faint">Saved to</span> <span class="path">~/Downloads/Kung Fu Panda | Who Are You [XbhecuoEgxs].mp4</span></div>
           </div>
@@ -171,7 +171,7 @@
           </div>
           <div class="mini-term">
             <div><span class="prompt">$</span> mediacat -d <span class="faint">"&lt;url&gt;"</span></div>
-            <div><span class="faint">Defaults</span> Video · MP4 · best available · ~178.9 MB · ~/Downloads</div>
+            <div><span class="faint">Defaults</span> Video · MP4 · 1080p · ~178.9 MB · ~/Downloads</div>
             <div><span class="down">↓</span> 100.0% <span class="blocks">████████████</span> <span class="faint">178.9 MB</span></div>
             <div><span class="ok">✔</span> Downloaded in <span class="faint">12.4s</span></div>
             <div class="badge-line"><span class="zero">0</span> questions asked</div>
@@ -241,7 +241,7 @@
       <div class="commands-grid">
         <div class="section-head sticky reveal">
           <p class="kicker">Cheat sheet</p>
-          <h2>One binary.<br><span class="muted">Eight good ideas.</span></h2>
+          <h2>One binary.<br><span class="muted">Nine good ideas.</span></h2>
           <p class="section-sub">The full reference lives in the <a class="text-link" href="docs/">docs</a>. Everything else is in <code>mediacat --help</code>. Flags work before or after the link.</p>
           <a class="text-link" href="#install">Install media cat <span aria-hidden="true">→</span></a>
         </div>
@@ -266,6 +266,10 @@
           <div class="cheat-row">
             <code><span class="prompt">$</span> mediacat -d "&lt;url-a&gt;, &lt;url-b&gt;"</code>
             <span>several links, one command</span>
+          </div>
+          <div class="cheat-row">
+            <code><span class="prompt">$</span> mediacat --playlist "&lt;playlist-url&gt;"</code>
+            <span>download every video in a playlist</span>
           </div>
           <div class="cheat-row">
             <code><span class="prompt">$</span> mediacat -o ~/Videos "&lt;url&gt;"</code>
@@ -310,7 +314,15 @@
           </details>
           <details>
             <summary>Where do the files go?</summary>
-            <div class="faq-a"><code>~/Downloads</code> by default (<code>%USERPROFILE%\Downloads</code> on Windows). Pass <code>-o ~/Videos</code>, set <code>MEDIACAT_DIR</code>, or change it at the prompt. The exact path is printed when the download finishes.</div>
+            <div class="faq-a"><code>~/Downloads</code> by default (<code>%USERPROFILE%\Downloads</code> on Windows). Pass <code>-o ~/Videos</code>, set <code>MEDIACAT_DIR</code>, or edit the pre-filled folder at the prompt. The exact path is printed when the download finishes.</div>
+          </details>
+          <details>
+            <summary>Can I download a whole playlist?</summary>
+            <div class="faq-a">Yes. Add <code>--playlist</code>: <code>mediacat --playlist "&lt;playlist-url&gt;"</code>. Customize lists the resolutions available across the whole playlist and downloads each entry independently. Quote playlist links because they usually contain <code>&amp;</code>.</div>
+          </details>
+          <details>
+            <summary>What if the file already exists?</summary>
+            <div class="faq-a">media cat never overwrites it. Choose <strong>Download again</strong> to save <code>video (1).mp4</code>, or <strong>Skip</strong> to keep the original. Playlist items are handled one at a time.</div>
           </details>
           <details>
             <summary>How do I update yt-dlp?</summary>
@@ -392,13 +404,13 @@
       </div>
       <div class="footer-meta">
         <span>MIT licensed</span>
-        <span>Latest · v2.1.0</span>
+        <span>Latest · v2.2.0</span>
         <span class="footer-legal">Use for media you have the right to download.</span>
       </div>
     </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/app.js?v=2.1.0-3" defer></script>
+  <script src="assets/app.js?v=2.2.0" defer></script>
 </body>
 </html>

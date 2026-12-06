@@ -6,6 +6,7 @@ description: Every command, format, and flag in media cat — on one page, with 
 
 <Cards>
 <Card title="Install" href="#install" tag="start here">One npm command, then a link.</Card>
+<Card title="Playlists" href="#playlist" tag="2.2">One link, every video.</Card>
 <Card title="Batch downloads" href="#batch" tag="2.1">Several links in one quoted argument.</Card>
 <Card title="JSON output" href="#json" tag="automate">Pipe clean results into a script.</Card>
 </Cards>
@@ -23,6 +24,7 @@ Current release: **v{{version}}** · Node **{{node}}+** · macOS, Linux and Wind
 - **Real choices** — actual resolutions, bitrates and size estimates, not a single “best quality” button.
 - **Zero-question mode** — put every answer in the command and walk away.
 - **Batch downloads** — separate links with commas to download them in order.
+- **Playlists** — add `--playlist` to download every item, with one resolution choice for the whole list.
 - **Scriptable** — `--json` prints one machine-readable report.
 
 <Callout tone="tip" title="Only want one file?">
@@ -75,10 +77,12 @@ mediacat "<url>"
 
 media cat reads the title, channel and duration, then offers two choices:
 
-1. **Default** — Video · MP4 · best available (or Audio · MP3 · 320 kbps for audio-only links) into `~/Downloads`.
-2. **Customize** — pick the type, format, resolution or bitrate, and folder.
+1. **Default** — Video · MP4 · the source's real best resolution (or Audio · MP3 · 320 kbps for audio-only links) into `~/Downloads`. The row shows the actual resolution, estimated size and destination before you pick it.
+2. **Customize** — pick the type, format, resolution or bitrate, and folder. The folder prompt is pre-filled with `~/Downloads`; press Enter to keep it or type another path.
 
 Use `↑`/`↓` (or `j`/`k`, or the number keys) and `Enter`. `q` or `Ctrl+C` cancels.
+
+If a file with the same name already exists, media cat asks **Download again** (saved as `Title [id] (1).mp4`) or **Skip**. It never silently overwrites a file.
 
 ### Answer nothing
 
@@ -129,7 +133,39 @@ mediacat -d "https://example.com/a.mp4, https://example.com/b.mp4"
 - If a download fails, media cat reports it and continues with the rest. The final exit code is `3` if any download failed.
 - `--json` returns one `downloads` entry per URL.
 - A link that contains a comma inside its own query string stays one URL when the text after the comma is not another link.
-- `--list-formats` takes one link at a time. To download every item inside one link, use `--playlist`.
+- `--list-formats` takes one link at a time. To download every item inside one link, use [`--playlist`](#playlist).
+
+## Playlist downloads {#playlist}
+
+A playlist link downloads one item by default. Add `--playlist` to download every item:
+
+```bash
+mediacat --playlist "https://www.youtube.com/playlist?list=…"
+mediacat -d --playlist "https://www.youtube.com/playlist?list=…"
+mediacat video mp4 1080p --playlist "https://www.youtube.com/watch?v=…&list=…&index=3"
+```
+
+<Callout tone="warn" title="Quote the whole playlist link">
+Playlist URLs almost always contain `&`. Wrap the entire URL in quotes or the shell splits it into separate arguments:
+`mediacat "https://www.youtube.com/watch?v=…&list=…&index=3"`.
+</Callout>
+
+### One resolution for the whole list
+
+When you choose **Customize**, media cat reads every entry and lists the heights available across the playlist, not just the first video. If the list offers 1080p, 720p and 480p, those are the choices. The selected height is used wherever it exists; entries without that exact height fall back through yt-dlp's normal selection. **Default** still picks the best available quality for each item.
+
+```bash
+mediacat --playlist "<playlist-url>"        # Default or playlist-wide Customize
+mediacat -d --playlist "<playlist-url>"     # best quality, no questions
+mediacat 720p --playlist "<playlist-url>"   # 720p wherever available
+```
+
+### Each item is independent
+
+- Every entry is downloaded separately, so a failure or a skip does not stop the rest.
+- If a file already exists, media cat asks **Download again** (next free name) or **Skip** for that item only.
+- `--json` returns one `downloads` entry per downloaded item.
+- Audio playlists follow the same rules; the extension is preserved.
 
 ## Choose what you get {#choosing}
 
@@ -146,14 +182,14 @@ The defaults are:
 
 | Source | Default download |
 | --- | --- |
-| Video | MP4 · best available · `~/Downloads` |
+| Video | MP4 · actual best resolution · `~/Downloads` |
 | Audio-only | MP3 · 320 kbps · `~/Downloads` |
 
 `WAV` and `FLAC` are lossless, so a bitrate does not change their quality. media cat uses ffmpeg's highest quality setting for them.
 
 ## Output and naming {#output}
 
-Files go to `~/Downloads` by default (`%USERPROFILE%\Downloads` on Windows). Change it with `-o`/`--dir` or the `MEDIACAT_DIR` environment variable:
+Files go to `~/Downloads` by default (`%USERPROFILE%\Downloads` on Windows). In the interactive flow the folder prompt is pre-filled with that path: press Enter to keep it, or edit it to anywhere you like. From the command line, use `-o`/`--dir` or the `MEDIACAT_DIR` environment variable:
 
 ```bash
 mediacat -o ~/Videos "<url>"
@@ -177,6 +213,15 @@ mediacat --open "<url>"       # open the folder when the download ends
 ```
 
 The exact saved path is printed at the end and returned as `path` in JSON.
+
+### Existing files
+
+media cat never silently overwrites a download. If the target already exists, choose:
+
+- **Download again** — saves the next free name: `video.mp4` → `video (1).mp4` → `video (2).mp4`.
+- **Skip** — keeps the existing file and moves on.
+
+The original extension is preserved, and playlist items, video and audio downloads are handled independently.
 
 <!-- group: Reference -->
 
@@ -237,7 +282,7 @@ Flags can go before or after the link.
 | `-o, --dir PATH` | folder to save into (default `~/Downloads`) |
 | `-n, --name NAME` | custom filename or yt-dlp template |
 | `--cookies FILE` | a `cookies.txt` file for private or age-gated media |
-| `--playlist` | download every item in a playlist |
+| `--playlist` | download every item in a playlist, with one resolution choice for the list |
 | `--metadata` | embed title, artist and other metadata |
 | `--open` | open the folder when finished |
 | `--json` | machine-readable output; never prompts |
@@ -325,6 +370,8 @@ Batch downloads add one object per URL to `downloads`. If something fails, `ok` 
 
 **The wrong file was downloaded.** Check the URL, then run `mediacat --list-formats "<url>"` to see what the source actually offers. For playlists, media cat downloads one item by default; add `--playlist` for all of them.
 
+**A file already exists.** media cat will not overwrite it. Choose **Download again** to save `video (1).mp4`, or **Skip** to keep the original. Playlist items are asked about one at a time.
+
 **The output is hard to read.** Use `--no-color`, or set `NO_COLOR=1`.
 
 **I want to see the exact command.** Run `mediacat --dry-run ...`.
@@ -335,7 +382,9 @@ media cat is a dependency-light Node CLI. It shells out to a standalone yt-dlp b
 
 - Reads metadata with `yt-dlp --dump-single-json` once per link.
 - Shows only the resolutions the source actually has, with size estimates.
+- For playlists, reads every entry, aggregates the available heights and downloads each item independently.
 - Builds a format selector that prefers MP4/H.264 + AAC for compatibility, caps the height you asked for, and falls back to whatever the site offers.
+- Detects existing target filenames and offers the next free `(1)`, `(2)`, … name or skips, instead of overwriting.
 - Parses yt-dlp's progress template into a live percentage, speed and ETA.
 - Uses `--print after_move:filepath` to report the exact saved path.
 - Cancels the child process cleanly on `Ctrl+C`.
