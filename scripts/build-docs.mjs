@@ -26,7 +26,7 @@ const ASSET = `${VERSION}-${createHash("sha1")
   .update(
     ["assets/styles.css", "assets/docs.css", "assets/app.js", "assets/docs.js"]
       .map((file) => readFileSync(path.join(ROOT, file)))
-      .join("\n")
+      .join("\n"),
   )
   .digest("hex")
   .slice(0, 8)}`;
@@ -61,11 +61,13 @@ function plainText(value) {
 }
 
 function slugify(value) {
-  return plainText(value)
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "section";
+  return (
+    plainText(value)
+      .toLowerCase()
+      .replace(/&/g, " and ")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "section"
+  );
 }
 
 function uniqueId(id) {
@@ -114,10 +116,17 @@ function highlight(code, lang) {
     return escaped
       .split("\n")
       .map((line) => {
-        if (/^\s*#/.test(line)) return `<span class="tok-comment">${line}</span>`;
+        if (/^\s*#/.test(line))
+          return `<span class="tok-comment">${line}</span>`;
         let out = line;
-        out = out.replace(/(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span class="tok-string">$1</span>');
-        out = out.replace(/(^|\s)(--?[A-Za-z][\w-]*)/g, '$1<span class="tok-flag">$2</span>');
+        out = out.replace(
+          /(&quot;.*?&quot;|&#39;.*?&#39;)/g,
+          '<span class="tok-string">$1</span>',
+        );
+        out = out.replace(
+          /(^|\s)(--?[A-Za-z][\w-]*)/g,
+          '$1<span class="tok-flag">$2</span>',
+        );
         out = out.replace(/^(\$)(\s)/, '<span class="tok-prompt">$1</span>$2');
         return out;
       })
@@ -126,9 +135,18 @@ function highlight(code, lang) {
 
   if (language === "json") {
     let out = escaped;
-    out = out.replace(/(&quot;[^&]*?&quot;)(\s*:)/g, '<span class="tok-key">$1</span>$2');
-    out = out.replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="tok-string">$1</span>');
-    out = out.replace(/\b(true|false|null)\b/g, '<span class="tok-lit">$1</span>');
+    out = out.replace(
+      /(&quot;[^&]*?&quot;)(\s*:)/g,
+      '<span class="tok-key">$1</span>$2',
+    );
+    out = out.replace(
+      /:\s*(&quot;.*?&quot;)/g,
+      ': <span class="tok-string">$1</span>',
+    );
+    out = out.replace(
+      /\b(true|false|null)\b/g,
+      '<span class="tok-lit">$1</span>',
+    );
     return out;
   }
 
@@ -173,26 +191,37 @@ function expandComponents(source) {
       const href = attrs.href || "#";
       const external = /^https?:\/\//i.test(href);
       const target = external ? ' target="_blank" rel="noreferrer"' : "";
-      const tag = attrs.tag ? `<span class="doc-card-tag">${inline(attrs.tag)}</span>` : "";
-      const title = attrs.title ? `<span class="doc-card-title">${inline(attrs.title)}</span>` : "";
+      const tag = attrs.tag
+        ? `<span class="doc-card-tag">${inline(attrs.tag)}</span>`
+        : "";
+      const title = attrs.title
+        ? `<span class="doc-card-title">${inline(attrs.title)}</span>`
+        : "";
       let description = renderMarkdown(body.trim());
       description = description.replace(/^<p>([\s\S]*)<\/p>$/, "$1");
       cards.push(
         `<a class="doc-card" href="${escapeHtml(href)}"${target}>${tag}${title}` +
-          `<span class="doc-card-body">${description}</span></a>`
+          `<span class="doc-card-body">${description}</span></a>`,
       );
     });
     return store(`<div class="doc-cards">${cards.join("")}</div>`);
   });
 
-  source = source.replace(/<Callout\b([^>]*)>([\s\S]*?)<\/Callout>/g, (_, rawAttrs, body) => {
-    const attrs = parseAttrs(rawAttrs);
-    const tone = ["tip", "warn", "note"].includes(attrs.tone) ? attrs.tone : "note";
-    const title = attrs.title
-      ? `<p class="doc-callout-title">${inline(attrs.title)}</p>`
-      : "";
-    return store(`<div class="doc-callout doc-callout--${tone}">${title}${renderMarkdown(body.trim())}</div>`);
-  });
+  source = source.replace(
+    /<Callout\b([^>]*)>([\s\S]*?)<\/Callout>/g,
+    (_, rawAttrs, body) => {
+      const attrs = parseAttrs(rawAttrs);
+      const tone = ["tip", "warn", "note"].includes(attrs.tone)
+        ? attrs.tone
+        : "note";
+      const title = attrs.title
+        ? `<p class="doc-callout-title">${inline(attrs.title)}</p>`
+        : "";
+      return store(
+        `<div class="doc-callout doc-callout--${tone}">${title}${renderMarkdown(body.trim())}</div>`,
+      );
+    },
+  );
 
   return { source, blocks };
 }
@@ -218,14 +247,20 @@ function renderTable(rows) {
   const body = rows.slice(2).map(tableCells);
 
   const head = header
-    .map((cell, index) => `<th style="text-align:${aligns[index] || "left"}">${inline(cell)}</th>`)
+    .map(
+      (cell, index) =>
+        `<th style="text-align:${aligns[index] || "left"}">${inline(cell)}</th>`,
+    )
     .join("");
   const rowsHtml = body
     .map(
       (cells) =>
         `<tr>${cells
-          .map((cell, index) => `<td style="text-align:${aligns[index] || "left"}">${inline(cell)}</td>`)
-          .join("")}</tr>`
+          .map(
+            (cell, index) =>
+              `<td style="text-align:${aligns[index] || "left"}">${inline(cell)}</td>`,
+          )
+          .join("")}</tr>`,
     )
     .join("");
 
@@ -402,21 +437,24 @@ function navHtml() {
         ${group.items
           .map(
             (item) =>
-              `<a href="#${item.id}" data-toc-link>${escapeHtml(item.label)}</a>`
+              `<a href="#${item.id}" data-toc-link>${escapeHtml(item.label)}</a>`,
           )
           .join("")}
-      </div>`
+      </div>`,
     )
     .join("");
 }
 
 /* ------------------------------------------------------------------- main --- */
 
-const raw = readFileSync(CONTENT, "utf8").replace(/\{\{(\w+)\}\}/g, (_, key) => {
-  if (key === "version") return VERSION;
-  if (key === "node") return NODE;
-  return "";
-});
+const raw = readFileSync(CONTENT, "utf8").replace(
+  /\{\{(\w+)\}\}/g,
+  (_, key) => {
+    if (key === "version") return VERSION;
+    if (key === "node") return NODE;
+    return "";
+  },
+);
 
 const { data, body } = splitFrontmatter(raw);
 const content = renderMarkdown(body, { collectNav: true });
@@ -550,4 +588,6 @@ const page = `<!doctype html>
 `;
 
 writeFileSync(OUTPUT, page);
-console.log(`Built docs/index.html (${navGroups.length} nav groups, ${codeId} code blocks).`);
+console.log(
+  `Built docs/index.html (${navGroups.length} nav groups, ${codeId} code blocks).`,
+);

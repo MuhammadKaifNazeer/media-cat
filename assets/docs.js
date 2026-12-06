@@ -33,7 +33,8 @@
 
     if (progress) {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      const ratio =
+        max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       progress.style.width = `${(ratio * 100).toFixed(2)}%`;
     }
   }
@@ -66,7 +67,8 @@
       groups.forEach((group) => {
         let visible = 0;
         group.querySelectorAll("[data-toc-link]").forEach((link) => {
-          const match = !query || link.textContent.toLowerCase().includes(query);
+          const match =
+            !query || link.textContent.toLowerCase().includes(query);
           link.hidden = !match;
           if (match) visible += 1;
         });
@@ -78,9 +80,15 @@
     filter.addEventListener("search", applyFilter);
 
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey)
+        return;
       const tag = document.activeElement?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable) return;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        document.activeElement?.isContentEditable
+      )
+        return;
       event.preventDefault();
       filter.focus();
       filter.select();

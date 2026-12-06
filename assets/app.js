@@ -1,7 +1,9 @@
 /* media cat — page behaviour: copy, reveal, terminal demo */
 
 (() => {
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
   if (!reduceMotion) document.documentElement.classList.add("js");
 
   /* ------------------------------------------------------------- copy ---- */
@@ -94,7 +96,7 @@
           obs.unobserve(entry.target);
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -44px 0px" }
+      { threshold: 0.12, rootMargin: "0px 0px -44px 0px" },
     );
     reveals.forEach((element) => observer.observe(element));
   } else {
@@ -150,13 +152,15 @@
             play();
           }
         },
-        { threshold: 0.3 }
+        { threshold: 0.3 },
       );
       termObserver.observe(term);
     } else {
       play();
     }
 
-    document.getElementById("replay")?.addEventListener("click", () => play(true));
+    document
+      .getElementById("replay")
+      ?.addEventListener("click", () => play(true));
   }
 })();

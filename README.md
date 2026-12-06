@@ -80,11 +80,11 @@ Downloads are never touched. The small yt-dlp cache can be removed separately:
 
 ### Requirements
 
-| Tool | Why |
-| --- | --- |
-| Node.js 18.17+ | runs the CLI |
-| ffmpeg | bundled by the npm package; merges video + audio and converts audio |
-| yt-dlp | downloaded automatically on the first run; extracts and downloads media |
+| Tool           | Why                                                                     |
+| -------------- | ----------------------------------------------------------------------- |
+| Node.js 18.17+ | runs the CLI                                                            |
+| ffmpeg         | bundled by the npm package; merges video + audio and converts audio     |
+| yt-dlp         | downloaded automatically on the first run; extracts and downloads media |
 
 `ffmpeg-static` supplies the platform build during install. A standalone yt-dlp
 build is used on every platform.
@@ -199,23 +199,23 @@ Quote playlist links — they almost always contain `&`.
 
 ### Video
 
-| Format | Best for |
-| --- | --- |
-| `mp4` | plays everywhere; prefers H.264 video + AAC audio |
-| `webm` | smaller files; prefers VP9 video + Opus audio |
-| `mkv` | keeps the best streams the site offers in one container |
+| Format | Best for                                                |
+| ------ | ------------------------------------------------------- |
+| `mp4`  | plays everywhere; prefers H.264 video + AAC audio       |
+| `webm` | smaller files; prefers VP9 video + Opus audio           |
+| `mkv`  | keeps the best streams the site offers in one container |
 
 ### Audio
 
-| Format | Notes |
-| --- | --- |
-| `mp3` | plays everywhere; default for audio-only links |
-| `m4a` | AAC in an MP4 container; good for Apple devices |
-| `opus` | small files, excellent quality |
-| `ogg` | open format |
-| `wav` | uncompressed and large |
-| `flac` | lossless and large |
-| `aac` | efficient, good quality |
+| Format | Notes                                           |
+| ------ | ----------------------------------------------- |
+| `mp3`  | plays everywhere; default for audio-only links  |
+| `m4a`  | AAC in an MP4 container; good for Apple devices |
+| `opus` | small files, excellent quality                  |
+| `ogg`  | open format                                     |
+| `wav`  | uncompressed and large                          |
+| `flac` | lossless and large                              |
+| `aac`  | efficient, good quality                         |
 
 ### Resolution
 
@@ -223,15 +223,15 @@ Video quality is a **maximum height**, so `720p` downloads 720p or lower and
 never upscales. `best` lets yt-dlp choose the highest stream available. Aliases
 such as `4k`, `2k`, `fhd`, `hd` and `sd` are accepted.
 
-| You can write | Height |
-| --- | --- |
-| `4320p`, `8k` | 4320 |
-| `2160p`, `4k`, `uhd` | 2160 |
-| `1440p`, `2k`, `qhd` | 1440 |
-| `1080p`, `fhd`, `fullhd` | 1080 |
-| `720p`, `hd` | 720 |
-| `480p`, `sd` | 480 |
-| `360p`, `240p`, `144p` | 360, 240, 144 |
+| You can write                      | Height            |
+| ---------------------------------- | ----------------- |
+| `4320p`, `8k`                      | 4320              |
+| `2160p`, `4k`, `uhd`               | 2160              |
+| `1440p`, `2k`, `qhd`               | 1440              |
+| `1080p`, `fhd`, `fullhd`           | 1080              |
+| `720p`, `hd`                       | 720               |
+| `480p`, `sd`                       | 480               |
+| `360p`, `240p`, `144p`             | 360, 240, 144     |
 | `best`, `max`, `highest`, `source` | highest available |
 
 ### Audio bitrate
@@ -246,28 +246,28 @@ passed to ffmpeg; for `wav` and `flac` it is ignored.
 
 Flags can go before or after the link.
 
-| Option | What it does |
-| --- | --- |
-| `-t, --type video or audio` | set the media type |
-| `-f, --format FORMAT` | `mp4`, `webm`, `mkv`, `mp3`, `m4a`, `opus`, `ogg`, `wav`, `flac`, `aac` |
-| `-q, --quality QUALITY` | video height (`1080p`, `720p`, `4k`) or `best` |
-| `-d, --defaults` | skip every question and use smart defaults |
-| `-y, --yes` | never prompt; use defaults |
-| `-o, --dir PATH` | folder to save into (default `~/Downloads`) |
-| `-n, --name NAME` | custom filename or yt-dlp template |
-| `--cookies FILE` | a `cookies.txt` file for private or age-gated media |
-| `--playlist` | download every item in a playlist |
-| `--metadata` | embed title, artist and other metadata |
-| `--open` | open the folder when finished |
-| `--json` | machine-readable output; never prompts |
-| `--list-formats` | show every format the source offers (one link at a time) |
-| `--dry-run` | print the yt-dlp command and download nothing |
-| `--doctor` | check Node, yt-dlp, ffmpeg and the save folder |
-| `--update` | download the latest yt-dlp |
-| `--no-color` | disable colours |
-| `-v, --verbose` | show yt-dlp output when something fails |
-| `-h, --help` | show the built-in help |
-| `--version` | print the version |
+| Option                      | What it does                                                            |
+| --------------------------- | ----------------------------------------------------------------------- |
+| `-t, --type video or audio` | set the media type                                                      |
+| `-f, --format FORMAT`       | `mp4`, `webm`, `mkv`, `mp3`, `m4a`, `opus`, `ogg`, `wav`, `flac`, `aac` |
+| `-q, --quality QUALITY`     | video height (`1080p`, `720p`, `4k`) or `best`                          |
+| `-d, --defaults`            | skip every question and use smart defaults                              |
+| `-y, --yes`                 | never prompt; use defaults                                              |
+| `-o, --dir PATH`            | folder to save into (default `~/Downloads`)                             |
+| `-n, --name NAME`           | custom filename or yt-dlp template                                      |
+| `--cookies FILE`            | a `cookies.txt` file for private or age-gated media                     |
+| `--playlist`                | download every item in a playlist                                       |
+| `--metadata`                | embed title, artist and other metadata                                  |
+| `--open`                    | open the folder when finished                                           |
+| `--json`                    | machine-readable output; never prompts                                  |
+| `--list-formats`            | show every format the source offers (one link at a time)                |
+| `--dry-run`                 | print the yt-dlp command and download nothing                           |
+| `--doctor`                  | check Node, yt-dlp, ffmpeg and the save folder                          |
+| `--update`                  | download the latest yt-dlp                                              |
+| `--no-color`                | disable colours                                                         |
+| `-v, --verbose`             | show yt-dlp output when something fails                                 |
+| `-h, --help`                | show the built-in help                                                  |
+| `--version`                 | print the version                                                       |
 
 `--dry-run` still reads the link so it can build the right selector; it prints
 the exact yt-dlp command instead of starting the download.
@@ -312,13 +312,13 @@ same rule.
 
 ## Environment
 
-| Variable | Effect |
-| --- | --- |
-| `MEDIACAT_DIR` | default save folder |
-| `MEDIACAT_YTDLP` | path to a specific yt-dlp binary |
+| Variable          | Effect                           |
+| ----------------- | -------------------------------- |
+| `MEDIACAT_DIR`    | default save folder              |
+| `MEDIACAT_YTDLP`  | path to a specific yt-dlp binary |
 | `MEDIACAT_FFMPEG` | path to a specific ffmpeg binary |
-| `MEDIACAT_HOME` | yt-dlp cache location |
-| `NO_COLOR` | disable colours |
+| `MEDIACAT_HOME`   | yt-dlp cache location            |
+| `NO_COLOR`        | disable colours                  |
 
 ```bash
 MEDIACAT_DIR=~/Videos mediacat "<url>"
@@ -356,13 +356,13 @@ is `false` and an `errors` array explains what happened.
 
 ### Exit codes
 
-| Code | Meaning |
-| --- | --- |
-| `0` | success |
-| `1` | environment problem (missing ffmpeg, unwritable folder) |
-| `2` | bad arguments |
-| `3` | download or probe failure |
-| `130` | cancelled with `Ctrl+C` |
+| Code  | Meaning                                                 |
+| ----- | ------------------------------------------------------- |
+| `0`   | success                                                 |
+| `1`   | environment problem (missing ffmpeg, unwritable folder) |
+| `2`   | bad arguments                                           |
+| `3`   | download or probe failure                               |
+| `130` | cancelled with `Ctrl+C`                                 |
 
 ---
 
