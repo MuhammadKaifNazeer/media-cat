@@ -10,21 +10,21 @@ media cat asks what you want, downloads it, and tells you exactly where the file
 was saved.
 
 ```
-$ mediacat "https://youtu.be/aqz-KE-bpKQ"
-  Big Buck Bunny · Blender Foundation · 10:34
+$ mediacat "https://youtu.be/XbhecuoEgxs?si=rMZCPP5ByfPZsD2i"
+  Kung Fu Panda | Who Are You · Khaled Osman · 6:05
 
 ? How do you want to download?  Default
-  Video · MP4 · best available · ~74.2 MB · ~/Downloads
+  Video · MP4 · best available · ~178.9 MB · ~/Downloads
 
-  ↓ 100.0%  ████████████████████████  74.2 MB  6.1 MB/s
+  ↓ 100.0%  ████████████████████████  178.9 MB  14.4 MB/s
   ✔ Downloaded in 12.4s
-  Saved to  ~/Downloads/Big Buck Bunny [aqz-KE-bpKQ].mp4
+  Saved to  ~/Downloads/Kung Fu Panda | Who Are You [XbhecuoEgxs].mp4
 ```
 
 Or skip every question:
 
 ```bash
-mediacat video mp4 1080p "https://youtu.be/aqz-KE-bpKQ"
+mediacat video mp4 1080p "https://youtu.be/XbhecuoEgxs?si=rMZCPP5ByfPZsD2i"
 mediacat audio mp3 320k "https://soundcloud.com/..."
 ```
 
